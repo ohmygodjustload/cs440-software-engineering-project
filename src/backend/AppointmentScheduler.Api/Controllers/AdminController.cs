@@ -59,6 +59,7 @@ public sealed class AdminController(
     [HttpGet("appointments")]
     public ActionResult<IReadOnlyList<Appointment>> Appointments(
         [FromQuery] string? search = null,
+        [FromQuery] string? searchBy = null,
         [FromQuery] DateTimeOffset? date = null)
     {
         var result = appointments.GetAllIncludingDeleted().AsEnumerable();
@@ -75,15 +76,49 @@ public sealed class AdminController(
             result = result.Where(item => item.StartDateTime < start.AddDays(1) && item.EndDateTime > start);
         }
 
+        var mode = (searchBy ?? string.Empty).Trim().ToLowerInvariant();
+        if (mode is not ("" or "any" or "client" or "provider" or "appointment"))
+        {
+            return BadRequest("searchBy must be one of: any, client, provider, or appointment.");
+        }
+
         var normalized = search?.Trim();
         if (!string.IsNullOrWhiteSpace(normalized))
         {
-            result = result.Where(item =>
-                $"{item.Title} {item.Category} {item.Status} {item.ProviderName} {item.Location} {item.UserId}"
-                    .Contains(normalized, StringComparison.OrdinalIgnoreCase));
+            result = mode switch
+            {
+                "client" => FilterByClient(result, normalized),
+                "provider" => result.Where(item =>
+                    item.ProviderName is not null &&
+                    item.ProviderName.Contains(normalized, StringComparison.OrdinalIgnoreCase)),
+                "appointment" => result.Where(item =>
+                    item.Title.Contains(normalized, StringComparison.OrdinalIgnoreCase)),
+                _ => result.Where(item =>
+                    $"{item.Title} {item.Category} {item.Status} {item.ProviderName} {item.Location} {item.UserId}"
+                        .Contains(normalized, StringComparison.OrdinalIgnoreCase)),
+            };
         }
 
         return Ok(result.OrderBy(item => item.StartDateTime).ToList());
+    }
+
+    /// <summary>
+    /// Keeps only appointments booked by a client whose full name contains <paramref name="search"/>.
+    /// Resolving the client through the user store keeps provider results out of a client search,
+    /// which matters when a client and provider happen to share a name.
+    /// </summary>
+    private IEnumerable<Appointment> FilterByClient(
+        IEnumerable<Appointment> items,
+        string search)
+    {
+        var clientIds = users.GetAll()
+            .Where(user => user.IsActive &&
+                $"{user.FirstName} {user.LastName}".Contains(search, StringComparison.OrdinalIgnoreCase))
+            .Select(user => user.Id)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        return items.Where(item =>
+            item.UserId is not null && clientIds.Contains(item.UserId));
     }
 
     [HttpPut("appointments/{id}")]

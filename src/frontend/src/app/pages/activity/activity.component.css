@@ -273,6 +273,7 @@ footer a {
   flex: 0 1 260px;
   min-width: 200px;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   padding: 0 20px;
   border: 1px solid #d4ded6;
@@ -290,7 +291,7 @@ footer a {
 }
 
 .date-field input {
-  flex: 1;
+  flex: 0 0 auto;
   min-width: 0;
   border: 0;
   background: transparent;
@@ -314,7 +315,7 @@ footer a {
 }
 
 .date-placeholder {
-  flex: 1;
+  flex: 0 0 auto;
   color: #52635f;
   font: inherit;
   text-align: center;

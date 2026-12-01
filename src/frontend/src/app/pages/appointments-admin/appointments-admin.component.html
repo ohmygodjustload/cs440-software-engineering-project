@@ -8,14 +8,23 @@
 
   <form class="controls" role="search" [formGroup]="searchForm">
     <label class="search-field">
-      <span class="visually-hidden">Search Appointments, Clients, Providers...</span>
-      <input type="search" formControlName="search" placeholder="Search Appointments, Clients, Providers..." />
+      <span class="visually-hidden">Search appointments by client, provider, or name</span>
+      <input type="search" formControlName="search" placeholder="Ex. Hair Highlight" />
+    </label>
+
+    <label class="searchBy-field">
+      <span class="visually-hidden">Search by</span>
+      <select formControlName="searchBy" [disabled]="loading" aria-label="Search by">
+        @for (option of searchByOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
     </label>
 
     <label class="type-field">
       <span class="visually-hidden">Filter by appointment type</span>
       <select formControlName="appointmentType" [disabled]="loading">
-        <option value="all">All categories</option>
+        <option value="all">Appointment Type / Status</option>
         @for (option of categories; track option) {
           <option [value]="option">{{ option }}</option>
         }
