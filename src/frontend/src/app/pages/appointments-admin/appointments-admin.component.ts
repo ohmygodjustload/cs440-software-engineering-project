@@ -33,7 +33,7 @@ export class AppointmentsAdminComponent implements OnInit {
     { value: 'any', label: 'All Users/Appointments' },
     { value: 'client', label: 'Client' },
     { value: 'provider', label: 'Provider' },
-    { value: 'appointment', label: 'Appointment Name' }
+    { value: 'appointment', label: 'Appointment' }
   ];
   readonly searchForm = new FormGroup({
     search: new FormControl('', { nonNullable: true }),

@@ -24,7 +24,7 @@
     <label class="type-field">
       <span class="visually-hidden">Filter by appointment type</span>
       <select formControlName="appointmentType" [disabled]="loading">
-        <option value="all">Appointment Type / Status</option>
+        <option value="all">All Appointment Types</option>
         @for (option of categories; track option) {
           <option [value]="option">{{ option }}</option>
         }

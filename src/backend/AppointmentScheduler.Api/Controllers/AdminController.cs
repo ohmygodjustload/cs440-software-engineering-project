@@ -99,7 +99,25 @@ public sealed class AdminController(
             };
         }
 
-        return Ok(result.OrderBy(item => item.StartDateTime).ToList());
+        var ordered = result.OrderBy(item => item.StartDateTime).ToList();
+
+        // Enrich appointments with client display names so the frontend can show
+        // the client's name instead of their ID.
+        var userList = users.GetAll().ToList();
+        foreach (var item in ordered)
+        {
+            if (!string.IsNullOrWhiteSpace(item.UserId))
+            {
+                var client = userList.FirstOrDefault(u => u.Id == item.UserId);
+                if (client is not null)
+                {
+                    item.ClientName = $"{client.FirstName} {client.LastName}".Trim();
+                    item.ClientUsername = client.Username;
+                }
+            }
+        }
+
+        return Ok(ordered);
     }
 
     /// <summary>

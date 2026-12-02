@@ -83,6 +83,8 @@ public sealed class AppointmentsController(
         var ordered = query.OrderBy(a => a.StartDateTime).ToList();
         var items = ordered.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
+        EnrichClientNames(items);
+
         return Ok(new PagedResult<Appointment>(items, ordered.Count, page, pageSize));
     }
 
@@ -96,7 +98,9 @@ public sealed class AppointmentsController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public ActionResult<Appointment> GetById(string id) {
         var item = store.GetById(id);
-        return item is null ? NotFound() : Ok(item);
+        if (item is null) return NotFound();
+        EnrichClientName(item);
+        return Ok(item);
     }
 
     /// <summary>
@@ -184,10 +188,14 @@ public sealed class AppointmentsController(
     public ActionResult<IReadOnlyList<Appointment>> GetMine() {
         if (currentUser?.UserId is not { } userId) return Unauthorized();
         if (users?.GetById(userId) is not { IsClient: true, IsActive: true }) return Forbid();
-        return Ok(store.GetAll()
+        var mineItems = store.GetAll()
             .Where(a => a.UserId == userId && a.Status != AppointmentStatus.Available)
             .OrderBy(a => a.StartDateTime).ThenBy(a => a.Id, StringComparer.Ordinal)
-            .ToList());
+            .ToList();
+
+        EnrichClientNames(mineItems);
+
+        return Ok(mineItems);
 
     }
     /// <summary>
@@ -208,6 +216,8 @@ public sealed class AppointmentsController(
             .OrderByDescending(a => a.CanceledAt ?? DateTimeOffset.MinValue)
             .ThenByDescending(a => a.StartDateTime)
             .ToList();
+
+        EnrichClientNames(items);
 
         return Ok(items);
     }
@@ -507,4 +517,30 @@ public sealed class AppointmentsController(
             return appointment.ProviderId;
         return appointment.ProviderId;
     }
+
+    /// <summary>
+    /// Populates ClientName and ClientUsername on an appointment by looking up
+    /// the client user account. No-op when the user store is not wired or the
+    /// appointment has no client.
+    /// </summary>
+    private void EnrichClientName(Appointment appointment)
+    {
+        if (users is null || string.IsNullOrWhiteSpace(appointment.UserId)) return;
+        var client = users.GetById(appointment.UserId);
+        if (client is not null)
+        {
+            appointment.ClientName = $"{client.FirstName} {client.LastName}".Trim();
+            appointment.ClientUsername = client.Username;
+        }
+    }
+
+    private void EnrichClientNames(IEnumerable<Appointment> appointments)
+    {
+        if (users is null) return;
+        foreach (var item in appointments)
+        {
+            EnrichClientName(item);
+        }
+    }
 }
+
