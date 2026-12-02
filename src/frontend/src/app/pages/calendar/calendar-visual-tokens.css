@@ -1,46 +1,37 @@
 /* Status owns the card color; category is communicated by its text pill. */
 .state-booked {
-  --state-fill: #dff4e8;
-  --state-ink: #123d2d;
-  --state-border: #2c7658;
-  --state-border-style: solid;
-  --state-border-width: 1px;
-  --status-pill-fill: #176b4c;
+  --state-fill: #dcfce7;
+  --state-border: #a7f3d0;
+  --status-pill-fill: #15803d;
   --status-pill-ink: #fff;
 }
 
 .state-open-slot {
-  --state-fill: #eef6f9;
-  --state-ink: #183b4a;
-  --state-border: #3b7187;
-  --state-border-style: solid;
-  --state-border-width: 1px;
-  --status-pill-fill: #d5eaf2;
-  --status-pill-ink: #173f50;
+  --state-fill: #e0f2fe;
+  --state-border: #bfdbfe;
+  --status-pill-fill: #2563eb;
+  --status-pill-ink: #fff;
 }
 
 .state-canceled-booking {
-  --state-fill: #f8dfdc;
-  --state-ink: #58201c;
-  --state-border: #a9433b;
-  --state-border-style: solid;
-  --state-border-width: 1px;
-  --status-pill-fill: #963a33;
+  --state-fill: #fff1f2;
+  --state-border: #fecdd3;
+  --status-pill-fill: #e11d48;
   --status-pill-ink: #fff;
 }
 
 .state-canceled-slot {
-  --state-fill: repeating-linear-gradient(
+  --state-fill:
+    repeating-linear-gradient(
     -45deg,
-    #f1f3f2,
-    #f1f3f2 7px,
-    #dfe3e1 7px,
-    #dfe3e1 14px
-  );
-  --state-ink: #303b38;
-  --state-border: #596461;
-  --state-border-style: dotted;
-  --state-border-width: 1px;
-  --status-pill-fill: #4c5754;
-  --status-pill-ink: #fff;
+    rgba(0, 0, 0, .03) 0,
+    rgba(0, 0, 0, .03) 5px,
+    transparent 5px,
+    transparent 11px
+  ),
+    #f4f4f5;
+  --state-border: #e4e4e7;
+  --status-pill-fill: #e4e4e7;
+  --status-pill-ink: #3f3f46;
 }
+

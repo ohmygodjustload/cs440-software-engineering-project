@@ -6,20 +6,22 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: 6px;
   padding: 12px 14px;
-  border: 0;
-  border-radius: 13px;
+  border: 1px solid var(--state-border);
+  border-radius: 8px;
   background: var(--state-fill);
   box-shadow: 0 2px 7px rgb(32 51 45 / 7%);
-  color: var(--state-ink);
+  color: #18181b;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 13px;
   overflow-wrap: anywhere;
   transition: box-shadow .15s, transform .15s;
 }
 
 .calendar-event:focus-visible {
-  outline: 3px solid var(--state-border);
+  outline: 2px solid #52525b;
   outline-offset: 2px;
 }
 
@@ -40,7 +42,9 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  gap: 4px;
 }
 
 .category-badge,
@@ -49,20 +53,20 @@
   align-items: center;
   gap: 4px;
   width: fit-content;
-  padding: 3px 7px;
-  border: 1px solid rgb(48 65 59 / 24%);
-  border-radius: 999px;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .035em;
-  line-height: 1.2;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .category-badge {
-  background: rgb(255 255 255 / 72%);
-  color: var(--state-ink);
+  background: var(--category-pill-fill, #e2e8f0);
+  color: var(--category-pill-ink, #334155);
 }
 
 .status-badge {
@@ -70,8 +74,29 @@
   color: var(--status-pill-ink);
 }
 
+.compact .category-badge,
+.compact .status-badge {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 6px;
+  font-size: 10px;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+
+.compact .category-badge > span,
+.compact .status-badge > span {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .calendar-event time {
-  color: var(--state-ink);
+  color: #52525b;
   font-size: 13px;
   font-weight: 600;
 }
@@ -85,8 +110,21 @@
 }
 
 .event-title {
-  color: var(--state-ink);
+  color: #18181b;
+  font-size: 13px;
   font-weight: 750;
+  line-height: 1.375;
+}
+
+.state-canceled-booking > .event-title,
+.state-canceled-slot > .event-title {
+  text-decoration: line-through;
+  text-decoration-color: #71717a;
+  text-decoration-thickness: 1px;
+}
+
+.compact .event-title {
+  font-size: 11px;
 }
 
 .compact time {
@@ -105,7 +143,7 @@
   border-radius: 8px;
   background: #fff;
   box-shadow: 0 8px 22px rgb(23 43 39 / 20%);
-  color: #172b27;
+  color: #18181b;
   font-size: 11px;
   text-decoration: none;
 }
@@ -114,6 +152,10 @@
 .event-details time {
   display: block;
   margin-top: 3px;
+}
+
+.event-details strong {
+  color: #18181b;
 }
 
 .compact:hover .event-details,
@@ -130,6 +172,6 @@
   .status-badge {
     padding: 2px 4px;
     font-size: 7px;
-    white-space: normal;
+    letter-spacing: .01em;
   }
 }
