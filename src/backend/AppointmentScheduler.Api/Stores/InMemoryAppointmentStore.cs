@@ -4,7 +4,8 @@ using AppointmentScheduler.Api.Models;
 namespace AppointmentScheduler.Api.Stores;
 
 /// <summary>Thread-safe in-memory store. Replaced by MongoDB when it is wired up.</summary>
-public sealed class InMemoryAppointmentStore : IAppointmentStore {
+public sealed class InMemoryAppointmentStore : IAppointmentStore
+{
     private readonly ConcurrentDictionary<string, Appointment> _items = new();
     private readonly Lock _slotGate = new();
 
@@ -23,8 +24,10 @@ public sealed class InMemoryAppointmentStore : IAppointmentStore {
 
     public Appointment AddSlot(Appointment slot) => Add(slot);
 
-    public Appointment Add(Appointment appointment) {
-        if (string.IsNullOrWhiteSpace(appointment.Id)) {
+    public Appointment Add(Appointment appointment)
+    {
+        if (string.IsNullOrWhiteSpace(appointment.Id))
+        {
             appointment.Id = Guid.NewGuid().ToString("N");
         }
 
@@ -32,15 +35,18 @@ public sealed class InMemoryAppointmentStore : IAppointmentStore {
         return appointment;
     }
 
-    public bool UpdateSlot(Appointment slot) {
+    public bool UpdateSlot(Appointment slot)
+    {
         if (!_items.TryGetValue(slot.Id, out var cur) || cur.IsDeleted ||
             cur.Status != AppointmentStatus.Available) return false;
         _items[slot.Id] = slot;
         return true;
     }
 
-    public bool Update(Appointment appointment) {
-        if (!_items.ContainsKey(appointment.Id)) {
+    public bool Update(Appointment appointment)
+    {
+        if (!_items.ContainsKey(appointment.Id))
+        {
             return false;
         }
 
@@ -48,16 +54,22 @@ public sealed class InMemoryAppointmentStore : IAppointmentStore {
         return true;
     }
 
-    public bool SoftDeleteSlot(string id) {
+    public bool SoftDeleteSlot(string id)
+    {
         if (!_items.TryGetValue(id, out var cur) || cur.IsDeleted ||
             cur.Status != AppointmentStatus.Available) return false;
+        var now = DateTimeOffset.UtcNow;
         cur.IsDeleted = true;
-        cur.DeletedAt = DateTimeOffset.UtcNow;
+        cur.DeletedAt = now;
+        cur.CanceledAt = now;
+        cur.Status = AppointmentStatus.Canceled;
         return true;
     }
 
-    public bool BookSlot(string id, string clientId, string notes) {
-        lock (_slotGate) {
+    public bool BookSlot(string id, string clientId, string notes)
+    {
+        lock (_slotGate)
+        {
             if (!_items.TryGetValue(id, out var cur) || cur.IsDeleted ||
                 cur.Status != AppointmentStatus.Available || cur.UserId is not null) return false;
             cur.UserId = clientId;
@@ -67,16 +79,20 @@ public sealed class InMemoryAppointmentStore : IAppointmentStore {
         }
     }
 
-    public bool UpdateBookedNotes(string id, string clientId, string notes) {
-        lock (_slotGate) {
+    public bool UpdateBookedNotes(string id, string clientId, string notes)
+    {
+        lock (_slotGate)
+        {
             if (!TryGetBookedForClient(id, clientId, out var cur)) return false;
             cur!.Notes = notes;
             return true;
         }
     }
 
-    public bool ReleaseBooking(string id, string clientId) {
-        lock (_slotGate) {
+    public bool ReleaseBooking(string id, string clientId)
+    {
+        lock (_slotGate)
+        {
             if (!TryGetBookedForClient(id, clientId, out var cur)) return false;
             cur!.Status = AppointmentStatus.Canceled;
             cur.CanceledAt = DateTimeOffset.UtcNow;
@@ -84,8 +100,10 @@ public sealed class InMemoryAppointmentStore : IAppointmentStore {
         }
     }
 
-    public bool RescheduleBooked(string id, string clientId, DateTimeOffset start, DateTimeOffset end) {
-        lock (_slotGate) {
+    public bool RescheduleBooked(string id, string clientId, DateTimeOffset start, DateTimeOffset end)
+    {
+        lock (_slotGate)
+        {
             if (!TryGetBookedForClient(id, clientId, out var cur)) return false;
             cur!.StartDateTime = start;
             cur.EndDateTime = end;
@@ -93,8 +111,10 @@ public sealed class InMemoryAppointmentStore : IAppointmentStore {
         }
     }
 
-    public bool CancelBooked(string id) {
-        lock (_slotGate) {
+    public bool CancelBooked(string id)
+    {
+        lock (_slotGate)
+        {
             if (!_items.TryGetValue(id, out var cur) || cur.IsDeleted ||
                 cur.Status != AppointmentStatus.Booked) return false;
             cur.Status = AppointmentStatus.Canceled;
@@ -103,10 +123,12 @@ public sealed class InMemoryAppointmentStore : IAppointmentStore {
         }
     }
 
-    private bool TryGetBookedForClient(string id, string clientId, out Appointment? cur) {
+    private bool TryGetBookedForClient(string id, string clientId, out Appointment? cur)
+    {
         if (!_items.TryGetValue(id, out cur) || cur.IsDeleted ||
             cur.Status != AppointmentStatus.Booked ||
-            !string.Equals(cur.UserId, clientId, StringComparison.Ordinal)) {
+            !string.Equals(cur.UserId, clientId, StringComparison.Ordinal))
+        {
             cur = null;
             return false;
         }

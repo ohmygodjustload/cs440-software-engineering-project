@@ -53,7 +53,20 @@ export class StatisticsComponent implements OnInit {
   }
 
   get cancelledCount(): number {
-    return this.rangeAppointments.filter((item) => item.status === 'Canceled').length;
+    const start = new Date(this.now);
+    start.setHours(0, 0, 0, 0);
+    start.setDate(start.getDate() - (this.rangeDays - 1));
+
+    return this.appointments.filter(item => {
+      if (item.status !== 'Canceled') return false;
+
+      const canceledTime = Date.parse(
+        item.canceledAt || item.startDateTime
+      );
+
+      return canceledTime >= start.getTime() &&
+        canceledTime <= this.now.getTime();
+    }).length;
   }
 
   get chartAppointments(): Appointment[] {
