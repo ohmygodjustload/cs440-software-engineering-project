@@ -137,10 +137,13 @@ public sealed class MongoAppointmentStore : IAppointmentStore
     {
         var canceledId = FindStatusId("Canceled") ?? FindStatusId("Cancelled")
             ?? throw new InvalidOperationException("Status 'Canceled' (or 'Cancelled') not found in Status collection.");
+        var now = DateTime.UtcNow;
+
         var update = Builders<BsonDocument>.Update
             .Set("StatusId", canceledId)
             .Set("IsDeleted", true)
-            .Set("DeletedAt", DateTime.UtcNow);
+            .Set("DeletedAt", now)
+            .Set("CanceledAt", now);
         return _raw.UpdateOne(AvailableFilter(id), update).ModifiedCount == 1;
     }
 
@@ -381,7 +384,7 @@ public sealed class MongoAppointmentStore : IAppointmentStore
             AppointmentTypeId = appointmentTypeId,
             IsDeleted = IsDeleted(d),
             DeletedAt = ReadNullableDate(d, "DeletedAt"),
-            CanceledAt = ReadNullableDate(d, "CanceledAt"),
+            CanceledAt = ReadNullableDate(d, "CanceledAt") ?? (IsDeleted(d) ? ReadNullableDate(d, "DeletedAt") : null),
         };
     }
 
