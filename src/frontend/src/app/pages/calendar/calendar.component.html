@@ -14,10 +14,14 @@
   </header>
 
   <div class="calendar-toolbar" aria-label="Calendar controls">
-    <button type="button" [attr.aria-label]="previousLabel" (click)="previousMonth()">‹</button>
+    <button type="button" [attr.aria-label]="previousLabel" (click)="previousMonth()">
+      <span class="toolbar-chevron toolbar-chevron--previous" aria-hidden="true"></span>
+    </button>
     <h2 aria-live="polite">{{ periodLabel }}</h2>
     <button type="button" class="today-button" (click)="goToToday()">Today</button>
-    <button type="button" [attr.aria-label]="nextLabel" (click)="nextMonth()">›</button>
+    <button type="button" [attr.aria-label]="nextLabel" (click)="nextMonth()">
+      <span class="toolbar-chevron toolbar-chevron--next" aria-hidden="true"></span>
+    </button>
   </div>
 
   <div class="calendar-view-switch" role="group" aria-label="Calendar view">
@@ -45,14 +49,12 @@
       [attr.aria-label]="view === 'day' ? 'Appointments for this day' : 'Appointments'"
       [attr.aria-busy]="loading">
       @for (item of listItems; track item.id) {
-        <li class="calendar-agenda__item"
-          [class.medical]="item.category === 'Medical'"
-          [class.beauty]="item.category === 'Beauty'"
-          [class.fitness]="item.category === 'Fitness'"
-          [class.available]="item.status === 'Available'"
-          [class.canceled]="item.status === 'Canceled'">
-          <time [attr.datetime]="item.startDateTime">{{ item.startDateTime | date:(view === 'day' ? 'h:mm a' : 'MMM d, y, h:mm a') }} – {{ item.endDateTime | date:'h:mm a' }}</time>
-          <span>{{ item.title }}</span>
+        <li class="calendar-agenda__item">
+          <app-calendar-event [item]="item"
+            [category]="categoryToken(item)" [state]="stateToken(item)"
+            [accessibleLabel]="itemAriaLabel(item)"
+            [startFormat]="view === 'day' ? 'h:mm a' : 'MMM d, y, h:mm a'">
+          </app-calendar-event>
         </li>
       } @empty {
         <li class="calendar-agenda__empty">{{ listEmptyMessage }}</li>
@@ -75,16 +77,11 @@
               [attr.aria-label]="day.date | date:'fullDate'">
               <span class="day-number" [class.is-today]="day.isToday" [attr.aria-current]="day.isToday ? 'date' : null">{{ day.date.getDate() }}</span>
               @for (item of day.items; track item.id) {
-                <div class="appointment"
-                  [class.medical]="item.category === 'Medical'"
-                  [class.beauty]="item.category === 'Beauty'"
-                  [class.fitness]="item.category === 'Fitness'"
-                  [class.available]="item.status === 'Available'"
-                  [class.canceled]="item.status === 'Canceled'"
-                  [attr.title]="item.title + ' · ' + (item.startDateTime | date:'shortTime')">
-                  <time [attr.datetime]="item.startDateTime">{{ item.startDateTime | date:'shortTime' }}</time>
-                  <span>{{ item.title }}</span>
-                </div>
+                <app-calendar-event [item]="item"
+                  [category]="categoryToken(item)" [state]="stateToken(item)"
+                  [accessibleLabel]="itemAriaLabel(item)"
+                  [compact]="true">
+                </app-calendar-event>
               }
             </div>
           }
@@ -93,14 +90,6 @@
     }
   </div>
   }
-
-  <ul class="calendar-legend" aria-label="Appointment legend">
-    <li><span class="swatch medical"></span>Medical</li>
-    <li><span class="swatch beauty"></span>Beauty</li>
-    <li><span class="swatch fitness"></span>Fitness</li>
-    <li><span class="swatch canceled"></span>Canceled</li>
-    <li><span class="swatch available"></span>Available</li>
-  </ul>
 
 </section>
 

@@ -13,6 +13,8 @@ import { CalendarComponent } from './calendar.component';
 import { CalendarService } from '../../core/services/calendar.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CalendarViewService, DEFAULT_CALENDAR_VIEW } from '../../core/services/calendar-view.service';
+import { ProviderHomeService } from '../../core/services/home-provider.service';
+import { SlotsService } from '../../core/services/slots.service';
 
 describe('CalendarComponent', () => {
   const service = {
@@ -24,6 +26,12 @@ describe('CalendarComponent', () => {
   const authService = {
     getCurrentUser: jasmine.createSpy('getCurrentUser').and.returnValue(null)
   };
+  const slotsService = {
+    getMyBookings: jasmine.createSpy('getMyBookings').and.returnValue(of([]))
+  };
+  const providerHomeService = {
+    bookings: jasmine.createSpy('bookings').and.returnValue(of([]))
+  };
 
   beforeEach(async () => {
     service.getItems.calls.reset();
@@ -32,13 +40,19 @@ describe('CalendarComponent', () => {
     calendarViewService.getView.and.returnValue(DEFAULT_CALENDAR_VIEW);
     authService.getCurrentUser.calls.reset();
     authService.getCurrentUser.and.returnValue(null);
+    slotsService.getMyBookings.calls.reset();
+    slotsService.getMyBookings.and.returnValue(of([]));
+    providerHomeService.bookings.calls.reset();
+    providerHomeService.bookings.and.returnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [CalendarComponent],
       providers: [
         { provide: CalendarService, useValue: service },
         { provide: CalendarViewService, useValue: calendarViewService },
-        { provide: AuthService, useValue: authService }
+        { provide: AuthService, useValue: authService },
+        { provide: SlotsService, useValue: slotsService },
+        { provide: ProviderHomeService, useValue: providerHomeService }
       ]
     }).compileComponents();
   });
@@ -175,7 +189,7 @@ describe('CalendarComponent', () => {
     const component = fixture.componentInstance;
     expect(component.agendaItems.map(item => item.id)).toEqual(['sooner', 'later']);
     const rendered = Array.from(
-      fixture.nativeElement.querySelectorAll('.calendar-agenda__item span')
+      fixture.nativeElement.querySelectorAll('.calendar-agenda__item .event-title')
     ).map((node) => (node as HTMLElement).textContent?.trim());
     expect(rendered).toEqual(['Sooner appointment', 'Later appointment']);
     expect(fixture.nativeElement.querySelector('.calendar-grid')).toBeNull();
@@ -234,9 +248,10 @@ describe('CalendarComponent', () => {
     );
     expect(rendered.length).toBe(1);
     const entry = rendered[0] as HTMLElement;
-    expect(entry.className).toContain('beauty');
-    expect(entry.querySelector('time')?.textContent?.trim()).toBe('10:00 AM – 11:00 AM');
-    expect(entry.querySelector('span')?.textContent?.trim()).toBe('Day appointment');
+    expect(entry.querySelector('.calendar-event.category-beauty')).not.toBeNull();
+    expect(entry.querySelector('time')?.textContent?.replace(/\s+/g, ' ').trim())
+      .toBe('10:00 AM – 11:00 AM');
+    expect(entry.querySelector('.event-title')?.textContent?.trim()).toBe('Day appointment');
 
     component.nextMonth(); // "next day"
     fixture.detectChanges();
@@ -275,7 +290,7 @@ describe('CalendarComponent', () => {
     expect(component.days[0].date.toDateString()).toBe(today.toDateString());
   });
 
-  it('renders canceled appointments with the canceled class', () => {
+  it('renders a canceled booking with a dashed treatment and explicit label', () => {
   service.getItems.and.returnValue(
     of([
       {
@@ -293,8 +308,92 @@ describe('CalendarComponent', () => {
   fixture.componentInstance.month = new Date(2026, 8, 1);
   fixture.detectChanges();
 
-  const appt = fixture.nativeElement.querySelector('.appointment.canceled');
+  const appt = fixture.nativeElement.querySelector('.calendar-event.state-canceled-booking');
   expect(appt).not.toBeNull();
   expect(appt.textContent).toContain('Canceled checkup');
+  expect(appt.querySelector('.status-badge')?.textContent).toContain('Canceled');
+  });
+
+  it('distinguishes a canceled client booking from a canceled provider slot', () => {
+    authService.getCurrentUser.and.returnValue({
+      id: 'dual-role-user',
+      firstName: 'Taylor',
+      lastName: 'Lee',
+      username: 'taylor',
+      isClient: true,
+      isServiceProvider: true,
+      isAdmin: false
+    } as never);
+    slotsService.getMyBookings.and.returnValue(of([{ id: 'client-canceled' }] as never));
+    providerHomeService.bookings.and.returnValue(of([]));
+    service.getItems.and.returnValue(of([
+      {
+        id: 'client-canceled',
+        title: 'Canceled massage',
+        category: 'Beauty',
+        status: 'Canceled',
+        startDateTime: new Date(2026, 8, 10, 9).toISOString(),
+        endDateTime: new Date(2026, 8, 10, 10).toISOString()
+      },
+      {
+        id: 'provider-slot-canceled',
+        title: 'Morning availability',
+        category: 'Fitness',
+        status: 'Canceled',
+        startDateTime: new Date(2026, 8, 11, 9).toISOString(),
+        endDateTime: new Date(2026, 8, 11, 10).toISOString()
+      }
+    ]));
+
+    const fixture = TestBed.createComponent(CalendarComponent);
+    fixture.componentInstance.month = new Date(2026, 8, 1);
+    fixture.detectChanges();
+
+    const canceledBooking = fixture.nativeElement.querySelector(
+      '.calendar-event.state-canceled-booking'
+    ) as HTMLElement;
+    const canceledSlot = fixture.nativeElement.querySelector(
+      '.calendar-event.state-canceled-slot'
+    ) as HTMLElement;
+
+    expect(canceledBooking.textContent).toContain('Canceled massage');
+    expect(canceledBooking.querySelector('.status-badge')?.textContent).toContain('Canceled');
+    expect(canceledSlot.textContent).toContain('Morning availability');
+    expect(canceledSlot.querySelector('.status-badge')?.textContent).toContain('Slot Canceled');
+    expect(canceledSlot.classList).toContain('state-canceled-slot');
+  });
+
+  it('uses category and status pills instead of a separate legend', () => {
+    service.getItems.and.returnValue(of([
+      {
+        id: 'medical-booked',
+        title: 'Checkup',
+        category: 'Medical',
+        status: 'Booked',
+        startDateTime: new Date(2026, 8, 10, 9).toISOString(),
+        endDateTime: new Date(2026, 8, 10, 10).toISOString()
+      },
+      {
+        id: 'beauty-available',
+        title: 'Available facial',
+        category: 'Beauty',
+        status: 'Available',
+        startDateTime: new Date(2026, 8, 11, 9).toISOString(),
+        endDateTime: new Date(2026, 8, 11, 10).toISOString()
+      }
+    ]));
+
+    const fixture = TestBed.createComponent(CalendarComponent);
+    fixture.componentInstance.month = new Date(2026, 8, 1);
+    fixture.detectChanges();
+
+    const booked = fixture.nativeElement.querySelector('.calendar-event.state-booked');
+    const available = fixture.nativeElement.querySelector('.calendar-event.state-open-slot');
+
+    expect(fixture.nativeElement.querySelector('.calendar-legend')).toBeNull();
+    expect(booked.querySelector('.category-badge')?.textContent).toContain('Medical');
+    expect(booked.querySelector('.status-badge')?.textContent).toContain('Booked');
+    expect(available.querySelector('.category-badge')?.textContent).toContain('Beauty');
+    expect(available.querySelector('.status-badge')?.textContent).toContain('Available Slot');
   });
 });

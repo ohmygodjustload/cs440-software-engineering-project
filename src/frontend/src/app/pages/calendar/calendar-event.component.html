@@ -1,0 +1,25 @@
+<article class="calendar-event" tabindex="0"
+  [class.compact]="compact"
+  [ngClass]="[category.className, state.className]"
+  [attr.aria-label]="accessibleLabel">
+  <div class="event-meta">
+    <span class="category-badge">
+      <span class="category-name">{{ category.label }}</span>
+    </span>
+    <span class="status-badge">
+      <span>{{ state.cardLabel }}</span>
+    </span>
+  </div>
+  <time [attr.datetime]="item.startDateTime">
+    {{ item.startDateTime | date:startFormat }}
+    @if (!compact) { – {{ item.endDateTime | date:'h:mm a' }} }
+  </time>
+  <strong class="event-title">{{ item.title }}</strong>
+  @if (compact) {
+    <div class="event-details" role="tooltip">
+      <strong>{{ item.title }}</strong>
+      <span>{{ category.label }} · {{ state.label }}</span>
+      <time>{{ item.startDateTime | date:'medium' }} – {{ item.endDateTime | date:'shortTime' }}</time>
+    </div>
+  }
+</article>
