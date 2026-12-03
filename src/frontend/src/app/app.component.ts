@@ -7,7 +7,8 @@
  *
  */
 
-import { Component, DestroyRef, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NavigationCancel,
@@ -20,20 +21,34 @@ import {
   RouterLinkActive,
   RouterOutlet
 } from '@angular/router';
-import { EMPTY, distinctUntilChanged, filter, map, startWith, switchMap, tap, timer } from 'rxjs';
+import {
+  EMPTY,
+  Observable,
+  catchError,
+  distinctUntilChanged,
+  filter,
+  map,
+  merge,
+  startWith,
+  switchMap,
+  tap,
+  timer
+} from 'rxjs';
 import { isEnhancedUser } from './core/routing/home-route';
 import { User } from './core/models/user';
 import { AuthService } from './core/services/auth.service';
 import { ToastService } from './core/services/toast.service';
 import { NotificationPopupComponent } from './shared/notification-popup/notification-popup.component';
 import { NotificationsService } from './core/services/notifications.service';
-import { AppNotification } from './core/models/notification';
 
 /** A destination shown in the main navigation. */
 interface NavLink {
   readonly label: string;
   readonly path: string;
 }
+
+/** Minimal shape needed from either the per-user feed or the admin activity feed. */
+type UnreadItem = { id: string; isRead: boolean };
 
 const CLIENT_NAV: readonly NavLink[] = [
   { label: 'Home', path: '/home' },
@@ -77,13 +92,14 @@ const ENHANCED_NAV: readonly NavLink[] = [
   styleUrl: './app.component.css'
 })
 export class AppComponent {
+  private readonly http = inject(HttpClient);
   private readonly toastService = inject(ToastService);
   private readonly notificationsService = inject(NotificationsService);
   private readonly seenNotificationIds = new Set<string>();
   private suppressNextNotificationToast = true;
 
-  /** The most recently polled notification history for the signed-in user. */
-  private notifications: AppNotification[] = [];
+  /** The most recently polled notification state for the signed-in user. */
+  private notifications: ReadonlyArray<UnreadItem> = [];
 
   /** Whether the routed page (and header) are visible. It starts hidden so opening the site fades
    * in, and it toggles around navigations only in browsers without the View Transitions API —
@@ -124,8 +140,13 @@ export class AppComponent {
 
     // Poll while signed in so notifications created by another account are shown without
     // requiring a refresh. The first response establishes the baseline and is not replayed.
-    this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+    // Besides the 5-second timer, every completed navigation triggers an immediate re-fetch, so
+    // the unread border clears right after the user marks items as read and leaves the page.
+    const navigationEnd$ = this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd)
+    );
+
+    navigationEnd$.pipe(
       map(() => this.authService.getCurrentUser()),
       startWith(this.authService.getCurrentUser()),
       map((user) => user?.id ?? null),
@@ -133,9 +154,11 @@ export class AppComponent {
       switchMap((userId) => {
         this.seenNotificationIds.clear();
         this.suppressNextNotificationToast = true;
+        // Drop the previous account's list so its unread items cannot keep the border lit.
+        this.notifications = [];
         if (!userId) return EMPTY;
-        return timer(0, 5000).pipe(
-          switchMap(() => this.notificationsService.getNotifications(userId)),
+        return merge(timer(0, 5000), navigationEnd$).pipe(
+          switchMap(() => this.fetchUnreadSource(userId)),
           tap((items) => this.handlePolledNotifications(items))
         );
       }),
@@ -143,9 +166,21 @@ export class AppComponent {
     ).subscribe();
   }
 
-  private handlePolledNotifications(items: AppNotification[]): void {
-    this.notifications = items;
-    for (const item of items) {
+  /**
+   * Admins read the same feed as the Activity page, so the red border matches what that page
+   * shows as unread. Everyone else uses their own notification history.
+   */
+  private fetchUnreadSource(userId: string): Observable<ReadonlyArray<UnreadItem>> {
+    const source$: Observable<ReadonlyArray<UnreadItem>> = this.authService.getCurrentUser()?.isAdmin
+      ? this.http.get<UnreadItem[]>('/api/admin/activity')
+      : this.notificationsService.getNotifications(userId);
+    // A failed request skips this tick instead of ending the polling stream.
+    return source$.pipe(catchError(() => EMPTY));
+  }
+
+  private handlePolledNotifications(items: ReadonlyArray<UnreadItem> | null): void {
+    this.notifications = items ?? [];
+    for (const item of this.notifications) {
       if (!item.isRead && this.seenNotificationIds.has(item.id) === false) {
         this.seenNotificationIds.add(item.id);
       }
@@ -182,7 +217,7 @@ export class AppComponent {
       return ADMIN_NAV;
     }
 
-    if (isEnhancedUser(user)){
+    if (isEnhancedUser(user)) {
       return ENHANCED_NAV;
     }
 
