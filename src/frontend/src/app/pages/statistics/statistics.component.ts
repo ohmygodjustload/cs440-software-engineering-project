@@ -58,7 +58,7 @@ export class StatisticsComponent implements OnInit {
     start.setDate(start.getDate() - (this.rangeDays - 1));
 
     return this.appointments.filter(item => {
-      if (item.status !== 'Canceled') return false;
+      if (item.status !== 'Canceled' || !item.userId) return false;
 
       const canceledTime = Date.parse(
         item.canceledAt || item.startDateTime
