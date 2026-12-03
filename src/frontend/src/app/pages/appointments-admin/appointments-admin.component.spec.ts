@@ -68,4 +68,74 @@ describe('AppointmentsAdminComponent', () => {
     component.searchForm.patchValue({ appointmentType: 'all' });
     expect(component.filteredAppointments.map(appointment => appointment.id)).toEqual(['1', '2', '3']);
   });
+
+  it('filters by provider when searchBy is provider', () => {
+    component.ngOnInit();
+    http.expectOne('/api/admin/appointments').flush([
+      {
+        id: '1', title: 'Physical', category: 'Medical',
+        startDateTime: '2026-10-30T10:00:00Z', endDateTime: '2026-10-30T11:00:00Z',
+        providerId: 'p1', providerName: 'Priya Nair', userId: 'u1',
+        location: 'Clinic', notes: null, status: 'Booked'
+      },
+      {
+        id: '2', title: 'Yoga', category: 'Fitness',
+        startDateTime: '2026-10-30T12:00:00Z', endDateTime: '2026-10-30T13:00:00Z',
+        providerId: 'p2', providerName: 'Elena Rossi', userId: null,
+        location: 'Studio', notes: null, status: 'Available'
+      }
+    ]);
+    http.expectOne('/api/admin/accounts').flush([
+      { id: 'u1', firstName: 'Alex', lastName: 'Client', username: 'alex', isClient: true, isServiceProvider: false, isAdmin: false }
+    ]);
+
+    component.searchForm.patchValue({ search: 'Nair', searchBy: 'provider' });
+    expect(component.filteredAppointments.map(appointment => appointment.id)).toEqual(['1']);
+  });
+
+  it('filters by appointment title when searchBy is appointment', () => {
+    component.ngOnInit();
+    http.expectOne('/api/admin/appointments').flush([
+      { id: '1', title: 'Physical', category: 'Medical', startDateTime: '2026-10-30T10:00:00Z', endDateTime: '2026-10-30T11:00:00Z', providerId: 'p1', providerName: 'Priya Nair', userId: 'u1', location: 'Clinic', notes: null, status: 'Booked' },
+      { id: '2', title: 'Yoga', category: 'Fitness', startDateTime: '2026-10-30T12:00:00Z', endDateTime: '2026-10-30T13:00:00Z', providerId: 'p2', providerName: 'Elena Rossi', userId: null, location: 'Studio', notes: null, status: 'Available' }
+    ]);
+    http.expectOne('/api/admin/accounts').flush([
+      { id: 'u1', firstName: 'Alex', lastName: 'Client', username: 'alex', isClient: true, isServiceProvider: false, isAdmin: false }
+    ]);
+
+    component.searchForm.patchValue({ search: 'Yoga', searchBy: 'appointment' });
+    expect(component.filteredAppointments.map(appointment => appointment.id)).toEqual(['2']);
+  });
+
+  it('filters by client name when searchBy is client', () => {
+    component.ngOnInit();
+    http.expectOne('/api/admin/appointments').flush([
+      { id: '1', title: 'Physical', category: 'Medical', startDateTime: '2026-10-30T10:00:00Z', endDateTime: '2026-10-30T11:00:00Z', providerId: 'p1', providerName: 'Elena Rossi', userId: 'u1', location: 'Clinic', notes: null, status: 'Booked' },
+      { id: '2', title: 'Yoga', category: 'Fitness', startDateTime: '2026-10-30T12:00:00Z', endDateTime: '2026-10-30T13:00:00Z', providerId: 'p2', providerName: 'Alex Client', userId: null, location: 'Studio', notes: null, status: 'Available' }
+    ]);
+    http.expectOne('/api/admin/accounts').flush([
+      { id: 'u1', firstName: 'Alex', lastName: 'Client', username: 'alex', isClient: true, isServiceProvider: false, isAdmin: false }
+    ]);
+
+    // Only appointment 1 has client 'Alex Client'; appointment 2's 'Alex Client' is the provider.
+    component.searchForm.patchValue({ search: 'Alex Client', searchBy: 'client' });
+    expect(component.filteredAppointments.map(appointment => appointment.id)).toEqual(['1']);
+
+    component.searchForm.patchValue({ search: 'Alex Client', searchBy: 'provider' });
+    expect(component.filteredAppointments.map(appointment => appointment.id)).toEqual(['2']);
+  });
+
+  it('search by any matches across fields', () => {
+    component.ngOnInit();
+    http.expectOne('/api/admin/appointments').flush([
+      { id: '1', title: 'Physical', category: 'Medical', startDateTime: '2026-10-30T10:00:00Z', endDateTime: '2026-10-30T11:00:00Z', providerId: 'p1', providerName: 'Priya Nair', userId: 'u1', location: 'Clinic', notes: null, status: 'Booked' },
+      { id: '2', title: 'Yoga', category: 'Fitness', startDateTime: '2026-10-30T12:00:00Z', endDateTime: '2026-10-30T13:00:00Z', providerId: 'p2', providerName: 'Elena Rossi', userId: null, location: 'Studio', notes: null, status: 'Available' }
+    ]);
+    http.expectOne('/api/admin/accounts').flush([
+      { id: 'u1', firstName: 'Alex', lastName: 'Client', username: 'alex', isClient: true, isServiceProvider: false, isAdmin: false }
+    ]);
+
+    component.searchForm.patchValue({ search: 'Nair', searchBy: 'any' });
+    expect(component.filteredAppointments.map(appointment => appointment.id)).toEqual(['1']);
+  });
 });

@@ -115,6 +115,39 @@ select {
   text-align: center;
 }
 
+.searchBy-field {
+  display: flex;
+  flex: 0 1 220px;
+  min-width: 160px;
+  height: 48px;
+  align-items: center;
+  padding: 0;
+  border-radius: 999px;
+  background: #f0f5f2;
+  border: 1px solid #d4ded6;
+  text-align: center;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+
+.searchBy-field:focus-within {
+  border-color: #344945;
+  box-shadow: 0 0 0 3px rgba(52, 73, 69, .15);
+  background: #f7f9f7;
+}
+
+.searchBy-field select {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  padding: 0 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  text-align: center;
+}
+
 .time-field {
   display: flex;
   flex: 0 1 240px;
@@ -158,6 +191,7 @@ select {
   flex: 0 1 240px;
   min-width: 180px;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   padding: 0 20px;
   border: 1px solid #d4ded6;
@@ -181,7 +215,7 @@ select {
 }
 
 .date-field input {
-  flex: 1;
+  flex: 0 0 auto;
   min-width: 0;
   border: 0;
   background: transparent;
@@ -205,7 +239,7 @@ select {
 }
 
 .date-placeholder {
-  flex: 1;
+  flex: 0 0 auto;
   color: #52635f;
   font: inherit;
   text-align: center;
@@ -356,6 +390,7 @@ select {
   flex: 0 1 260px;
   min-width: 200px;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   padding: 0 20px;
   border: 1px solid #d4ded6;
@@ -372,7 +407,7 @@ select {
 }
 
 .date-field input {
-  flex: 1;
+  flex: 0 0 auto;
   min-width: 0;
   border: 0;
   background: transparent;
@@ -386,7 +421,7 @@ select {
 }
 
 .date-placeholder {
-  flex: 1;
+  flex: 0 0 auto;
   color: #52635f;
   font: inherit;
   text-align: center;
