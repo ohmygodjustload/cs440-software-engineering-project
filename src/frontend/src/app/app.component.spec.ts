@@ -10,12 +10,14 @@
 import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { of } from 'rxjs';
 import { provideRouter, Router } from '@angular/router';
 
 import { AuthService } from './core/services/auth.service';
 import { ToastService } from './core/services/toast.service';
 import { NotificationsService } from './core/services/notifications.service';
 import { AppComponent } from './app.component';
+import { AppNotification } from './core/models/notification';
 
 describe('AppComponent', () => {
   let authService: jasmine.SpyObj<AuthService>;
@@ -166,6 +168,162 @@ describe('AppComponent', () => {
     expect(toastService.clear).toHaveBeenCalled();
     expect(toastService.showLoggedOut).toHaveBeenCalled();
     expect(order).toEqual(['clear', 'showLoggedOut']);
+  });
+
+  describe('notification badge', () => {
+    const signedInUser = {
+      id: 'user-id',
+      firstName: 'Jane',
+      lastName: 'Porter',
+      username: 'JanePorter123',
+      isClient: true,
+      isServiceProvider: false,
+      isAdmin: false
+    };
+
+    const unreadNotification: AppNotification = {
+      id: 'n1',
+      userId: 'user-id',
+      event: 'appointment-created',
+      eventLabel: 'Appointment created',
+      message: 'Annual physical',
+      createdAt: '2026-09-18T15:40:00Z',
+      isRead: false
+    };
+
+    beforeEach(async () => {
+      authService.getCurrentUser.and.returnValue(signedInUser);
+      toastService = jasmine.createSpyObj<ToastService>('ToastService', [
+        'clear',
+        'showLoggedOut'
+      ]);
+      notificationsService = jasmine.createSpyObj<NotificationsService>(
+        'NotificationsService',
+        ['getNotifications']
+      );
+
+      await TestBed.configureTestingModule({
+        imports: [AppComponent],
+        providers: [
+          provideHttpClient(),
+          provideRouter([]),
+          { provide: AuthService, useValue: authService },
+          { provide: ToastService, useValue: toastService },
+          { provide: NotificationsService, useValue: notificationsService }
+        ]
+      }).compileComponents();
+    });
+
+    it('should not emphasize "Notifications" when there are no unread notifications', fakeAsync(() => {
+      notificationsService.getNotifications.and.returnValue(of([]));
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      const links = Array.from(
+        fixture.nativeElement.querySelectorAll('.app-nav__link')
+      ) as HTMLAnchorElement[];
+      const notificationsLink = links.find(
+        (l) => l.textContent?.trim() === 'Notifications'
+      );
+      expect(notificationsLink?.classList.contains('app-nav__link--unread')).toBeFalse();
+    }));
+
+    it('should emphasize the "Notifications" tab when there are unread notifications', fakeAsync(() => {
+      notificationsService.getNotifications.and.returnValue(
+        of([
+          { ...unreadNotification },
+          { ...unreadNotification, id: 'n2', isRead: true }
+        ])
+      );
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      const links = Array.from(
+        fixture.nativeElement.querySelectorAll('.app-nav__link')
+      ) as HTMLAnchorElement[];
+      const notificationsLink = links.find(
+        (l) => l.textContent?.trim() === 'Notifications'
+      );
+      expect(notificationsLink).not.toBeNull();
+      expect(notificationsLink?.classList.contains('app-nav__link--unread')).toBeTrue();
+    }));
+
+    it('should emphasize the "Activity" tab for admin users', fakeAsync(() => {
+      authService.getCurrentUser.and.returnValue({
+        ...signedInUser,
+        id: 'admin-id',
+        isClient: false,
+        isServiceProvider: false,
+        isAdmin: true
+      });
+      notificationsService.getNotifications.and.returnValue(
+        of([{ ...unreadNotification, id: 'n-admin-1' }])
+      );
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      const links = Array.from(
+        fixture.nativeElement.querySelectorAll('.app-nav__link')
+      ) as HTMLAnchorElement[];
+      const activityLink = links.find(
+        (l) => l.textContent?.trim() === 'Activity'
+      );
+      expect(activityLink).not.toBeNull();
+      expect(activityLink?.classList.contains('app-nav__link--unread')).toBeTrue();
+    }));
+
+    it('should NOT emphasize the "Notifications" tab when already on that page', fakeAsync(() => {
+      notificationsService.getNotifications.and.returnValue(
+        of([{ ...unreadNotification, id: 'n-on-page' }])
+      );
+      const fixture = TestBed.createComponent(AppComponent);
+      const router = TestBed.inject(Router);
+      Object.defineProperty(router, 'url', { value: '/notifications', configurable: true });
+      fixture.detectChanges();
+      tick();
+
+      const links = Array.from(
+        fixture.nativeElement.querySelectorAll('.app-nav__link')
+      ) as HTMLAnchorElement[];
+      const notificationsLink = links.find(
+        (l) => l.textContent?.trim() === 'Notifications'
+      );
+      expect(notificationsLink).not.toBeNull();
+      expect(notificationsLink?.classList.contains('app-nav__link--unread')).toBeFalse();
+    }));
+
+    it('should NOT emphasize the "Activity" tab when already on that page (admin)', fakeAsync(() => {
+      authService.getCurrentUser.and.returnValue({
+        ...signedInUser,
+        id: 'admin-id',
+        isClient: false,
+        isServiceProvider: false,
+        isAdmin: true
+      });
+      notificationsService.getNotifications.and.returnValue(
+        of([{ ...unreadNotification, id: 'n-admin-on-page' }])
+      );
+      const fixture = TestBed.createComponent(AppComponent);
+      const router = TestBed.inject(Router);
+      Object.defineProperty(router, 'url', { value: '/activity', configurable: true });
+      fixture.detectChanges();
+      tick();
+
+      const links = Array.from(
+        fixture.nativeElement.querySelectorAll('.app-nav__link')
+      ) as HTMLAnchorElement[];
+      const activityLink = links.find(
+        (l) => l.textContent?.trim() === 'Activity'
+      );
+      expect(activityLink).not.toBeNull();
+      expect(activityLink?.classList.contains('app-nav__link--unread')).toBeFalse();
+    }));
   });
 });
 

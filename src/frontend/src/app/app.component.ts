@@ -81,6 +81,9 @@ export class AppComponent {
   private readonly seenNotificationIds = new Set<string>();
   private suppressNextNotificationToast = true;
 
+  /** The most recently polled notification history for the signed-in user. */
+  private notifications: AppNotification[] = [];
+
   /** Whether the routed page (and header) are visible. It starts hidden so opening the site fades
    * in, and it toggles around navigations only in browsers without the View Transitions API —
    * capable browsers cross-fade pages natively (see app.config.ts) and skip the manual fade.
@@ -140,11 +143,23 @@ export class AppComponent {
   }
 
   private handlePolledNotifications(items: AppNotification[]): void {
+    this.notifications = items;
     for (const item of items) {
       if (!item.isRead && this.seenNotificationIds.has(item.id) === false) {
         this.seenNotificationIds.add(item.id);
       }
     }
+  }
+
+  /** Whether there are any unread notifications for the signed-in user. */
+  get hasUnreadNotifications(): boolean {
+    return this.notifications.some((item) => !item.isRead);
+  }
+
+  /** Current route path without query params or hash, used to suppress the unread
+   *  emphasis when the user is already on the Notifications / Activity page. */
+  get currentPath(): string {
+    return this.router.url.split(/[?#]/)[0];
   }
 
   get title(): string {
