@@ -34,14 +34,18 @@
           @for (group of enhancedAppointmentGroups(role); track group.title; let groupIndex = $index) {
             <section class="appointment-group" [attr.aria-labelledby]="role + '-group-' + groupIndex">
               <h3 [id]="role + '-group-' + groupIndex">{{ group.title }}</h3>
-              @for (appointment of group.items; track appointment.id) {            <article class="upcoming-card">
+              @for (appointment of group.items; track appointment.id) {            
+              <article class="upcoming-card"
+                [class.card-canceled]="group.title === 'Canceled' || appointment.status === 'Canceled'"
+                [class.card-open]="group.title === 'Open slots' || appointment.status === 'Available'">
               <div>
                 <h3>{{ appointment.title }}</h3>
                 <p class="meta">{{ appointment.category }} · {{ appointment.startDateTime | date:'EEEE, MMM d, h:mm a' }}</p>
                 <p class="provider">
                   @if (role === 'client') {
                     {{ appointment.providerName || appointment.providerId }}
-                  } @else if (appointment.status !== 'Available') {                    Client: {{ appointment.clientName || appointment.clientUsername || 'Name unavailable' }}                  }
+                  } @else if (appointment.status !== 'Available' && group.title !== 'Canceled appointment slots') {                    
+                    Client: {{ appointment.clientName || appointment.clientUsername || 'Name unavailable' }}                  }
                   @if (appointment.location) { <span> · {{ appointment.location }}</span> }
                 </p>
               </div>
