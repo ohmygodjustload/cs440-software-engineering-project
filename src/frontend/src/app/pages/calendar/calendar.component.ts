@@ -11,13 +11,23 @@
 import {CommonModule} from '@angular/common';
 import {Component, DestroyRef, OnInit, inject} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {Subject, catchError, of, switchMap, tap} from 'rxjs';
+import {Subject, catchError, forkJoin, of, switchMap, tap} from 'rxjs';
 import {CalendarItem} from '../../core/models/calendar-item';
 import {CALENDAR_VIEWS} from '../../core/models/user-settings';
 import {AuthService} from '../../core/services/auth.service';
 import {CalendarService} from '../../core/services/calendar.service';
 import {CalendarViewId, CalendarViewService, DEFAULT_CALENDAR_VIEW} from '../../core/services/calendar-view.service';
 import {LoadingComponent} from '../../core/components/loading/loading.component';
+import {ProviderHomeService} from '../../core/services/home-provider.service';
+import {SlotsService} from '../../core/services/slots.service';
+import {CalendarEventComponent} from './calendar-event.component';
+import {
+  CALENDAR_CATEGORY_TOKENS,
+  CALENDAR_STATE_TOKENS,
+  CalendarCategoryToken,
+  CalendarStateToken,
+  CalendarVisualState
+} from './calendar-visual-tokens';
 
 interface CalendarDay {
   date: Date;
@@ -26,9 +36,11 @@ interface CalendarDay {
   items: CalendarItem[];
 }
 
+type CalendarRelationship = 'client-booking' | 'provider-slot' | 'provider-booking';
+
 @Component({
   selector: 'app-calendar',
-  imports: [CommonModule, LoadingComponent],
+  imports: [CommonModule, LoadingComponent, CalendarEventComponent],
   templateUrl: './calendar.component.html',
   styleUrl: './calendar.component.css'
 })
@@ -37,6 +49,8 @@ export class CalendarComponent implements OnInit {
   private readonly service = inject(CalendarService);
   private readonly calendarViewService = inject(CalendarViewService);
   private readonly authService = inject(AuthService);
+  private readonly slotsService = inject(SlotsService);
+  private readonly providerHomeService = inject(ProviderHomeService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly monthChanges = new Subject<{ from: Date; to: Date }>();
   readonly weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -46,6 +60,8 @@ export class CalendarComponent implements OnInit {
   view: CalendarViewId = DEFAULT_CALENDAR_VIEW;
   loading = false;
   error = '';
+  private clientAppointmentIds = new Set<string>();
+  private providerAppointmentIds = new Set<string>();
 
   get monthLabel(): string {
     return this.month.toLocaleDateString('en-US', {month: 'long', year: 'numeric'});
@@ -93,7 +109,9 @@ export class CalendarComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.view = this.calendarViewService.getView(this.authService.getCurrentUser()?.id);
+    const user = this.authService.getCurrentUser();
+    this.view = this.calendarViewService.getView(user?.id);
+    this.loadRelationships();
     if (this.view === 'week' || this.view === 'day') {
       // Saved default is a day-level view: land on today instead of the month's 1st.
       this.anchorToDay();
@@ -121,6 +139,20 @@ export class CalendarComponent implements OnInit {
 
     });
     this.refresh();
+  }
+
+  categoryToken(item: CalendarItem): CalendarCategoryToken {
+    return CALENDAR_CATEGORY_TOKENS[item.category];
+  }
+
+  stateToken(item: CalendarItem): CalendarStateToken {
+    return CALENDAR_STATE_TOKENS[this.stateOf(item)];
+  }
+
+  itemAriaLabel(item: CalendarItem): string {
+    const category = this.categoryToken(item);
+    const state = this.stateToken(item);
+    return `${category.label}. ${state.label}. ${item.title}.`;
   }
 
   previousMonth(): void {
@@ -230,6 +262,45 @@ export class CalendarComponent implements OnInit {
     const month = this.month.getMonth();
     const firstDayOfMonth = new Date(year, month, 1);
     return Math.ceil((firstDayOfMonth.getDay() + new Date(year, month + 1, 0).getDate()) / 7) * 7;
+  }
+
+  private stateOf(item: CalendarItem): CalendarVisualState {
+    if (item.status === 'Available') return 'open_slot';
+    if (item.status !== 'Canceled') return 'booked';
+    return this.relationshipOf(item) === 'provider-slot'
+      ? 'canceled_slot'
+      : 'canceled_booking';
+  }
+
+  private relationshipOf(item: CalendarItem): CalendarRelationship {
+    if (this.clientAppointmentIds.has(item.id)) return 'client-booking';
+    if (this.providerAppointmentIds.has(item.id)) {
+      return item.status === 'Available' ? 'provider-slot' : 'provider-booking';
+    }
+    const user = this.authService.getCurrentUser();
+    if (user?.isServiceProvider && (item.status === 'Available' || item.status === 'Canceled')) {
+      return 'provider-slot';
+    }
+    return user?.isServiceProvider ? 'provider-booking' : 'client-booking';
+  }
+
+  private loadRelationships(): void {
+    const user = this.authService.getCurrentUser();
+    if (!user) return;
+
+    const clientItems = user.isClient
+      ? this.slotsService.getMyBookings().pipe(catchError(() => of([])))
+      : of([]);
+    const providerItems = user.isServiceProvider
+      ? this.providerHomeService.bookings().pipe(catchError(() => of([])))
+      : of([]);
+
+    forkJoin({clientItems, providerItems})
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({clientItems: clientAppointments, providerItems: providerAppointments}) => {
+        this.clientAppointmentIds = new Set(clientAppointments.map(item => item.id));
+        this.providerAppointmentIds = new Set(providerAppointments.map(item => item.id));
+      });
   }
 
 }

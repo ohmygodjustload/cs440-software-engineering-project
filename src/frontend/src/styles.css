@@ -7,6 +7,8 @@
 
    ========================================================================== */
 
+@import "./app/pages/calendar/calendar-visual-tokens.css";
+
 :root {
   --color-brand: #1f6feb;
   --color-ink: #1f2933;
