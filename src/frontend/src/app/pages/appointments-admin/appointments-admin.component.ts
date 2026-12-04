@@ -7,6 +7,9 @@ import { Appointment, AppointmentCategory, AppointmentStatus } from '../../core/
 import { User } from '../../core/models/user';
 import { LoadingComponent } from '../../core/components/loading/loading.component';
 
+/** Scope a search to a single appointment field so shared names don't clash. */
+type SearchBy = 'any' | 'client' | 'provider' | 'appointment';
+
 @Component({
   selector: 'app-appointments-admin',
   standalone: true,
@@ -25,8 +28,16 @@ export class AppointmentsAdminComponent implements OnInit {
   readonly categories: readonly AppointmentCategory[] = ['Medical', 'Beauty', 'Fitness'];
   /** Statuses that the admin can filter the appointment list by. */
   readonly statuses: readonly AppointmentStatus[] = ['Booked', 'Available', 'Canceled', 'Completed', 'Missed'];
+  /** Scope a search to a specific appointment field so shared names don't clash. */
+  readonly searchByOptions: readonly { value: SearchBy; label: string }[] = [
+    { value: 'any', label: 'All Users/Appointments' },
+    { value: 'client', label: 'Client' },
+    { value: 'provider', label: 'Provider' },
+    { value: 'appointment', label: 'Appointment' }
+  ];
   readonly searchForm = new FormGroup({
     search: new FormControl('', { nonNullable: true }),
+    searchBy: new FormControl('any', { nonNullable: true }),
     appointmentType: new FormControl('all', { nonNullable: true }),
     startDate: new FormControl('', { nonNullable: true })
   });
@@ -49,6 +60,10 @@ export class AppointmentsAdminComponent implements OnInit {
     let params = new HttpParams();
     const date = this.searchForm.controls.startDate.value;
     if (date) params = params.set('date', `${date}T00:00:00Z`);
+    const search = this.searchForm.controls.search.value;
+    if (search) params = params.set('search', search);
+    const searchBy = this.searchForm.controls.searchBy.value;
+    if (searchBy && searchBy !== 'any') params = params.set('searchBy', searchBy);
     this.http.get<Appointment[]>('/api/admin/appointments', { params }).subscribe({
       next: (appointments) => {
         this.appointments = appointments ?? [];
@@ -64,9 +79,11 @@ export class AppointmentsAdminComponent implements OnInit {
 
   filterAppointments(): void {
     const search = this.searchForm.controls.search.value.trim().toLowerCase();
+    const searchBy = this.searchForm.controls.searchBy.value;
     const category = this.searchForm.controls.appointmentType.value;
     this.filteredAppointments = this.appointments.filter((appointment) => {
-      const text = `${appointment.title} ${appointment.providerName ?? ''} ${appointment.location ?? ''} ${this.clientName(appointment)}`.toLowerCase();
+      const client = this.clientName(appointment);
+      const text = `${appointment.title} ${appointment.providerName ?? ''} ${appointment.location ?? ''} ${client}`.toLowerCase();
       const selectedDate = this.searchForm.controls.startDate.value;
       const appointmentDate = appointment.startDateTime.slice(0, 10);
       const categoryMatch =
@@ -77,8 +94,25 @@ export class AppointmentsAdminComponent implements OnInit {
         category === 'Completed' && appointment.status === 'Completed' ||
         category === 'Missed' && appointment.status === 'Missed' ||
         appointment.category === category;
-      return (!search || text.includes(search)) &&
-        categoryMatch &&
+      let searchMatch = true;
+      if (search) {
+        switch (searchBy) {
+          case 'client':
+            searchMatch = client.toLowerCase().includes(search);
+            break;
+          case 'provider':
+            searchMatch = (appointment.providerName ?? '').toLowerCase().includes(search);
+            break;
+          case 'appointment':
+            searchMatch = appointment.title.toLowerCase().includes(search);
+            break;
+          case 'any':
+          default:
+            searchMatch = text.includes(search);
+            break;
+        }
+      }
+      return searchMatch && categoryMatch &&
         (!selectedDate || appointmentDate === selectedDate);
     });
   }
