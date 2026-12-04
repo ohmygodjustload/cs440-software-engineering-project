@@ -131,6 +131,13 @@ export class AppointmentsComponent implements OnInit {
       }
     ];
 
+    groups.push(...(role === 'provider' ? [{
+        title: 'Open slots',
+        items: this.upcomingOpenSlots.sort(byStart).slice(0, this.openSlotsVisible),
+        empty: 'No upcoming open slots.',
+        hasMore: false
+      }] : []));
+
     if (completed.length > 0) {
       groups.push({
         title: 'Completed appointments',
@@ -152,13 +159,6 @@ export class AppointmentsComponent implements OnInit {
         hasMore: canceled.length > this.finishedVisible[role]
       });
     }
-
-    groups.push(...(role === 'provider' ? [{
-        title: 'Open slots',
-        items: this.upcomingOpenSlots.sort(byStart).slice(0, this.openSlotsVisible),
-        empty: 'No upcoming open slots.',
-        hasMore: false
-      }] : []));
 
     return groups;
   }
@@ -209,11 +209,26 @@ export class AppointmentsComponent implements OnInit {
       .subscribe({
         next: (items) => {
           this.providerAppointments = items
-          .filter((item) => (item.status === 'Booked' || item.status === 'Completed') && !!item.userId).sort((a, b) => Date.parse(a.startDateTime) - Date.parse(b.startDateTime));
+          .filter((item) => (item.status === 'Booked' || item.status === 'Completed' || item.status === 'Canceled') && !!item.userId).sort((a, b) => Date.parse(a.startDateTime) - Date.parse(b.startDateTime));
           this.providerLoading = false;
           this.providerOpenSlots = items.filter(
             item => item.status === 'Available' && !item.userId
           );
+
+          const openSlotTimes = new Set(
+            this.providerOpenSlots.map(slot => `${slot.startDateTime}|${slot.endDateTime}`)
+          );
+
+          this.providerAppointments = items
+            .filter((item) => {
+              if (!item.userId) return false;
+              if (item.status === 'Booked' || item.status === 'Completed') return true;
+              if (item.status === 'Canceled') {
+                return !openSlotTimes.has(`${item.startDateTime}|${item.endDateTime}`);
+              }
+              return false;
+            })
+            .sort((a, b) => Date.parse(a.startDateTime) - Date.parse(b.startDateTime));
         },
         error: () => {
           this.providerError = 'Provider appointments could not be loaded.';
