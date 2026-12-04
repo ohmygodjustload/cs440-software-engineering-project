@@ -180,14 +180,15 @@ header p {
   color: #7a8a82;
 }
 
-
 .filter-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
 .filter-pill {
+  flex: 1 1 auto;
+  min-width: max-content;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -346,6 +347,11 @@ header p {
   line-height: 1.45;
 }
 
+.open-slot-label {
+  color: #52635f;
+  font-style: italic;
+}
+
 .status-badge {
   display: inline-block;
   padding: 4px 10px;
@@ -361,10 +367,14 @@ header p {
   color: #253a36;
 }
 
-.status-badge[data-status='booked'],
 .status-badge[data-status='available'] {
   background: #d9e6ed;
   color: #212c2a;
+}
+
+.status-badge[data-status='booked'] {
+  background: #dcfce7;
+  color: #15803d;
 }
 
 .status-badge[data-status='canceled'],

@@ -341,7 +341,7 @@ export interface ReportSummaryItem {
                 ? `${client.firstName} ${client.lastName}`.trim()
                 : appt.userId
                 ? 'Unknown Client'
-                : 'Open Slot',
+                : '',
             status: appt.status
             };
         })

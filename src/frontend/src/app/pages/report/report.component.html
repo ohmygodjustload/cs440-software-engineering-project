@@ -158,17 +158,21 @@
 
             @for (row of paginatedAppointments; track row.id) {
             <div class="report-row report-row--appointments">
-                <time>{{ row.startDateTime | date:'medium' }}</time>
+                <time>{{ row.startDateTime | date:'MMM d y, h:mm a' }}</time>
                 <span class="row-primary">{{ row.title }}</span>
                 <span>{{ row.category }}</span>
                 <span class="row-participants">
-                <strong>Provider:</strong> {{ row.providerName }}<br />
-                <strong>Client:</strong> {{ row.clientName }}
+                    <strong>Provider:</strong> {{ row.providerName }}<br />
+                    @if (row.clientId) {
+                        <strong>Client:</strong> {{ row.clientName }}
+                    } @else {
+                        <span class="open-slot-label">Open Slot</span>
+                    }
                 </span>
                 <span>
-                <span class="status-badge" [attr.data-status]="row.status.toLowerCase()">
-                    {{ row.status }}
-                </span>
+                    <span class="status-badge" [attr.data-status]="row.status.toLowerCase()">
+                        {{ row.status }}
+                    </span>
                 </span>
             </div>
             } @empty {
