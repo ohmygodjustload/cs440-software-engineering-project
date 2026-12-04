@@ -127,7 +127,7 @@ export class EnhancedHomeComponent implements OnInit {
   }
 
   recent(summary: RoleSummary): Appointment[] {
-    return summary.items.filter(item => ['Booked', 'Completed', 'Canceled', 'Missed'].includes(item.status) &&
+    return summary.items.filter(item => ['Booked', 'Canceled'].includes(item.status) &&
       Date.parse(item.endDateTime) <= +this.now)
       .sort((a, b) => Date.parse(b.startDateTime) - Date.parse(a.startDateTime)).slice(0, 3);
   }
