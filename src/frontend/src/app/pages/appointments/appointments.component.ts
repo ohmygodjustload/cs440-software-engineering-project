@@ -222,7 +222,7 @@ export class AppointmentsComponent implements OnInit {
           this.providerAppointments = items
             .filter((item) => {
               if (!item.userId) return false;
-              if (item.status === 'Booked' || item.status === 'Completed') return true;
+              if (item.status === 'Booked') return true;
               if (item.status === 'Canceled') {
                 return !openSlotTimes.has(`${item.startDateTime}|${item.endDateTime}`);
               }
