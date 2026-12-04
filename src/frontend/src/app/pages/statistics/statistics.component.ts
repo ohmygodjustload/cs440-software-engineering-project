@@ -77,14 +77,6 @@ export class StatisticsComponent implements OnInit {
     );
   }
 
-  get chartAppointments(): Appointment[] {
-    return this.rangeAppointments.filter(item =>
-      item.status === 'Booked' ||
-      item.status === 'Completed' ||
-      item.status === 'Missed'
-    );
-  }
-
   get categories(): ChartCount[] {
     return ['Medical', 'Beauty', 'Fitness'].map((category) => ({
       label: category,
