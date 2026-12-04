@@ -38,7 +38,6 @@ t 200 "GET /api/appointments category=Medical" "$B/api/appointments?category=Med
 t 200 "GET /api/appointments category=Beauty" "$B/api/appointments?category=Beauty"
 t 200 "GET /api/appointments status=Booked" "$B/api/appointments?status=Booked"
 t 200 "GET /api/appointments status=Canceled" "$B/api/appointments?status=Canceled"
-t 200 "GET /api/appointments status=Completed" "$B/api/appointments?status=Completed"
 t 200 "GET /api/appointments providerId=real" "$B/api/appointments?providerId=6abc1b08a313dfdf8ecc026a"
 t 200 "GET /api/appointments providerId=missing" "$B/api/appointments?providerId=nope"
 t 200 "GET /api/appointments from/to Oct-2026" "$B/api/appointments?from=2026-10-01T00:00:00Z&to=2026-11-01T00:00:00Z"

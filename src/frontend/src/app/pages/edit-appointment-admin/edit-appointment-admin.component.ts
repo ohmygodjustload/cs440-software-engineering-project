@@ -44,9 +44,7 @@ export class EditAppointmentAdminComponent implements OnInit {
   readonly statuses: readonly AppointmentStatus[] = [
     'Available',
     'Booked',
-    'Completed',
     'Canceled',
-    'Missed'
   ];
 
   readonly startTimes = this.buildStartTimes(9, 17.5, 30);

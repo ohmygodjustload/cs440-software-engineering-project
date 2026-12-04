@@ -49,31 +49,31 @@ describe('StatisticsComponent', () => {
   });
   it('counts ended bookings as completed and excludes cancellations from charts', () => {
     service.loadAppointments.and.returnValue(of([
-      appointment('done', 'Completed'),
       appointment('cancel', 'Canceled'),
-      appointment('booked', 'Booked'),
-      appointment('missed', 'Missed')
+      appointment('booked', 'Booked')
     ]));
 
     const fixture = create();
     const component = fixture.componentInstance;
 
     expect(component.completed.map(item => item.id))
-      .toEqual(['done', 'booked']);
+      .toEqual(['booked']);
     expect(component.cancelledCount).toBe(1);
 
     expect(component.categories.find(row => row.label === 'Medical')?.count)
-      .toBe(3);
+      .toBe(1);
     expect(component.times.find(row => row.label === 'Morning')?.count)
-      .toBe(3);
+      .toBe(1);
 
     expect(fixture.nativeElement.querySelector('.cancelled p').textContent.trim())
       .toBe('1');
   });
   it('excludes future and out-of-range appointments and updates the selected range', () => {
     service.loadAppointments.and.returnValue(of([
-      appointment('recent', 'Completed', 1), appointment('older', 'Completed', 40),
-      appointment('expired', 'Completed', 100), appointment('future', 'Completed', -1)
+      appointment('future', 'Booked', -2),
+      appointment('recent', 'Booked', 5),
+      appointment('older', 'Booked', 45),
+      appointment('too-old', 'Booked', 400)
     ]));
     const component = create().componentInstance;
     expect(component.completed.length).toBe(2);

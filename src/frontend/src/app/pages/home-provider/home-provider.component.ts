@@ -87,7 +87,7 @@ export class ProviderHomeComponent implements OnInit {
   }
 
   get recentAppointments(): Appointment[] {
-    return this.appointments.filter(item => ['Scheduled', 'Booked', 'Completed', 'Canceled', 'Cancelled', 'Missed'].includes(item.status) &&
+    return this.appointments.filter(item => ['Scheduled', 'Booked', 'Canceled', 'Cancelled'].includes(item.status) &&
       Date.parse(item.startDateTime) < this.now.getTime())
       .sort((a, b) => Date.parse(b.startDateTime) - Date.parse(a.startDateTime)).slice(0, 3);
   }
