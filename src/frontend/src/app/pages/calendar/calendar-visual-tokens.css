@@ -1,0 +1,37 @@
+/* Status owns the card color; category is communicated by its text pill. */
+.state-booked {
+  --state-fill: #dcfce7;
+  --state-border: #a7f3d0;
+  --status-pill-fill: #15803d;
+  --status-pill-ink: #fff;
+}
+
+.state-open-slot {
+  --state-fill: #e0f2fe;
+  --state-border: #bfdbfe;
+  --status-pill-fill: #2563eb;
+  --status-pill-ink: #fff;
+}
+
+.state-canceled-booking {
+  --state-fill: #fff1f2;
+  --state-border: #fecdd3;
+  --status-pill-fill: #e11d48;
+  --status-pill-ink: #fff;
+}
+
+.state-canceled-slot {
+  --state-fill:
+    repeating-linear-gradient(
+    -45deg,
+    rgba(0, 0, 0, .03) 0,
+    rgba(0, 0, 0, .03) 5px,
+    transparent 5px,
+    transparent 11px
+  ),
+    #f4f4f5;
+  --state-border: #e4e4e7;
+  --status-pill-fill: #e4e4e7;
+  --status-pill-ink: #3f3f46;
+}
+

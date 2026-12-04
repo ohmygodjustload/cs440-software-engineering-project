@@ -1,20 +1,13 @@
-/*
-  calendar.component.css — styles for the Calendar page only.
-
-  Purpose: reserved for rules used by this page alone. It is intentionally empty while the page is a
-  placeholder.
-
-*/
-
 :host { 
   display: block; 
+  padding-top: 24px;
   color: #344b48; 
 }
 
 .calendar-page { 
   max-width: 960px; 
   margin: 0 auto; 
-  padding: 0 24px 56px; 
+  padding: 32px 24px 56px; 
   background: #faf9f6; 
   border-radius: 24px; 
 }
@@ -32,19 +25,24 @@ header p {
 }
 
 .calendar-toolbar { 
-  display: flex; 
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto 36px;
   align-items: center; 
-  gap: 16px; 
-  padding: 5px 12px; 
-  border-radius: 999px; 
-  background: #e0ddd3; 
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid #dce1df;
+  border-radius: 14px;
+  background: #f1f3f2;
+  box-shadow: 0 2px 8px rgb(39 58 52 / 6%);
 }
 
-h2 { 
-  flex: 1; 
+.calendar-toolbar h2 {
   margin: 0; 
-  font-size: 14px; 
-  font-weight: 400; 
+  padding-left: 6px;
+  color: #293d39;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.1px;
 }
 
 button { 
@@ -57,14 +55,49 @@ button {
 }
 
 .calendar-toolbar button { 
-  min-width: 36px; 
-  min-height: 36px; 
-  font-size: 24px; 
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  min-height: 34px;
+  border: 1px solid #d5dcda;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(39 58 52 / 8%);
+  color: #344b48;
+  font-size: 20px;
+  line-height: 1;
+  transition: background .15s, border-color .15s, color .15s, transform .15s;
+}
+
+.calendar-toolbar button:hover {
+  border-color: #344b48;
+  background: #344b48;
+  color: #fff;
+}
+
+.calendar-toolbar button:active {
+  transform: translateY(1px);
+}
+
+.toolbar-chevron {
+  width: 8px;
+  height: 8px;
+  border-bottom: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+}
+
+.toolbar-chevron--previous {
+  transform: rotate(45deg);
+}
+
+.toolbar-chevron--next {
+  transform: rotate(225deg);
 }
 
 .calendar-toolbar .today-button { 
-  padding: 0 16px; 
-  font-size: 13px; 
+  padding: 0 15px;
+  color: #2f4742;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .calendar-view-switch { 
@@ -96,16 +129,7 @@ button {
 }
 
 .calendar-agenda__item { 
-  display: flex; 
-  flex-direction: column; 
-  gap: 2px; 
-  padding: 12px; 
-  border-radius: 13px; 
-  font-size: 13px; 
-}
-
-.calendar-agenda__item time { 
-  font-size: 11px; 
+  display: block;
 }
 
 .calendar-agenda__empty { 
@@ -114,22 +138,13 @@ button {
   color: #8b9591; 
 }
 
-.calendar-agenda--day .calendar-agenda__item {
-  padding: 14px 16px;
+button:hover {
+  background: #d3d0c6;
 }
 
-.calendar-agenda--day .calendar-agenda__item time {
-  font-size: 12px;
-}
-
-
-button:hover { 
-  background: #d3d0c6; 
-}
-
-button:focus-visible { 
-  outline: 2px solid #344b48; 
-  outline-offset: 3px; 
+button:focus-visible {
+  outline: 2px solid #344b48;
+  outline-offset: 3px;
 }
 
 .calendar-status { 
@@ -138,23 +153,44 @@ button:focus-visible {
   padding-top: 4px; 
 }
 
+.calendar-grid {
+  border: 1px solid #e2e5e3;
+  border-radius: 12px;
+  background: #fff;
+}
+
 .calendar-row { 
   display: grid; 
   grid-template-columns: repeat(7, minmax(0, 1fr)); 
 }
 
 .weekdays { 
-  padding: 0 0 10px; 
+  border-bottom: 1px solid #d8ddda;
+  border-radius: 11px 11px 0 0;
+  background: #f5f7f6;
   font-size: 12px; 
 }
 
 .weekdays > div { 
-  padding-left: 12px; 
+  padding: 10px 12px;
 }
 
 .calendar-day { 
   min-height: 78px; 
   padding: 8px 4px; 
+}
+
+.calendar-day + .calendar-day,
+.weekdays > div + div {
+  border-left: 1px solid #e2e5e3;
+}
+
+.calendar-row:not(.weekdays) + .calendar-row .calendar-day {
+  border-top: 1px solid #e2e5e3;
+}
+
+.outside-month {
+  background: #fafbfa;
 }
 
 .day-number { 
@@ -170,82 +206,28 @@ button:focus-visible {
   color: #8b9591; 
 }
 
-.is-today { 
+.day-number.is-today { 
   background: #344b48; 
-  color: #faf9f6; 
+  color: #fff; 
   border-radius: 50%; 
 }
 
-.appointment { 
-  margin-top: 4px; 
-  padding: 10px; 
-  border-radius: 13px; 
-  font-size: 11px; 
-  overflow-wrap: anywhere; 
+app-calendar-event {
+  display: block;
+  margin-top: 4px;
 }
 
-.appointment time, .appointment span { 
-  display: block; 
-}
-
-.appointment time { 
-  font-size: 10px; 
-  margin-bottom: 2px; 
-}
-
-.medical { 
-  background: #d6e5eb;
-}
-
-.beauty { 
-  background: #e5e6ba; 
-}
-
-.fitness { 
-  background: #f1c2c2;  
-}
-
-.available {
-  border: 1.5px dashed currentColor;
-  opacity: 0.85;
-}
-
-.canceled { 
-  background:#dfddd3; 
-  text-decoration: line-through; 
-}
-
-.swatch.available {
-  background-color: transparent;
-  border: 1.5px dashed currentColor;
-  opacity: 0.85;
-}
-
-.calendar-legend { 
-  display: flex; 
-  flex-wrap: wrap; 
-  gap: 20px; 
-  padding: 0; 
-  margin: 44px 0 0; 
-  list-style: none; 
-  font-size: 12px; 
-}
-
-.calendar-legend li { 
-  display: flex; 
-  align-items: center; 
-  gap: 6px; 
-}
-
-.swatch { 
-  width: 10px; 
-  height: 10px; 
-  border-radius: 3px; 
+.calendar-agenda app-calendar-event {
+  margin-top: 0;
 }
 
 @media (max-width: 600px) {
+  :host {
+    padding-top: 12px;
+  }
+
   .calendar-page { 
-    padding: 0 4px 28px; 
+    padding: 18px 4px 28px; 
   }
 
   h1 { 
@@ -266,15 +248,4 @@ button:focus-visible {
     font-size: 11px; 
   }
 
-  .appointment { 
-    padding: 5px; 
-    border-radius: 8px; 
-    font-size: 10px; 
-  }
-
-  .calendar-legend { 
-    gap: 12px; 
-    font-size: 11px; 
-  }
-  
 }

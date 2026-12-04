@@ -191,6 +191,16 @@ textarea {
   margin-top: 8px;
 }
 
+.upcoming-card.card-canceled {
+  background-color: #fdecea;
+  border-color: #f5c2c7;
+}
+
+.upcoming-card.card-open {
+  background-color: #e8f4fd;
+  border-color: #b6d4fe;
+}
+
 .provider {
   margin: 6px 0 0;
   font-size: 14px;

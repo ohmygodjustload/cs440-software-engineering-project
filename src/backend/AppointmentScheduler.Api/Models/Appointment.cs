@@ -27,6 +27,10 @@ public sealed class Appointment {
 
     public string? UserId { get; set; }
 
+    public string? ClientName { get; set; }
+
+    public string? ClientUsername { get; set; }
+
     public string? AppointmentTypeId { get; set; }
 
     public string? Location { get; set; }
