@@ -44,7 +44,6 @@ export class StatisticsComponent implements OnInit {
 
   get completed(): Appointment[] {
     return this.rangeAppointments.filter(item =>
-      item.status === 'Completed' ||
       (
         item.status === 'Booked' &&
         Date.parse(item.endDateTime) <= this.now.getTime()
@@ -71,9 +70,7 @@ export class StatisticsComponent implements OnInit {
 
   get chartAppointments(): Appointment[] {
     return this.rangeAppointments.filter(item =>
-      item.status === 'Booked' ||
-      item.status === 'Completed' ||
-      item.status === 'Missed'
+      item.status === 'Booked'
     );
   }
 

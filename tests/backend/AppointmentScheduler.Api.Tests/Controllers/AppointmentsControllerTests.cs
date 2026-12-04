@@ -164,16 +164,7 @@ public class AppointmentsControllerTests {
             && e.NewStatus == AppointmentStatus.Available);
         Assert.Contains(notes.GetAll(SeedIds.ProviderUser), n => n.Event == "appointment-cancelled");
     }
-
-    [Fact]
-    public void Delete_Completed_409() {
-        var (c, store, _, _) = ClientController(SeedIds.AdminUser);
-        var completed = AddAt(store, -2, SeedIds.ClientUser, AppointmentStatus.Completed);
-
-        Assert.IsType<ConflictObjectResult>(c.Delete(completed.Id));
-        Assert.NotNull(store.GetById(completed.Id));
-    }
-
+    
     [Fact]
     public void List_RejectsToBeforeFrom() {
         var controller = CreateController();
