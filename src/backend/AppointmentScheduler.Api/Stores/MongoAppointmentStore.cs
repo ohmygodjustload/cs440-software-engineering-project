@@ -171,11 +171,39 @@ public sealed class MongoAppointmentStore : IAppointmentStore
     {
         var canceledId = FindStatusId("Canceled") ?? FindStatusId("Cancelled")
             ?? throw new InvalidOperationException("Status 'Canceled' (or 'Cancelled') not found in Status collection.");
+
+        var availableId = FindStatusId("Available")
+            ?? throw new InvalidOperationException("Status 'Available' not found in Status collection.");
+
         var update = Builders<BsonDocument>.Update
             .Set("StatusId", canceledId)
             .Set("CanceledAt", DateTime.UtcNow);
-        return _raw.UpdateOne(BookedClientFilter(id, clientId), update).ModifiedCount == 1;
+
+        // cancel the booking and return the original document
+        var canceledDoc = _raw.FindOneAndUpdate(BookedClientFilter(id, clientId), update);
+
+        if (canceledDoc == null)
+        {
+            return false;
+        }
+
+        // duplicate the slot fields into a fresh "Available" appointment slot
+        var availableDoc = new BsonDocument {
+            { "_id", ObjectId.GenerateNewId() },
+            { "StartTime", canceledDoc["StartTime"] },
+            { "EndTime", canceledDoc["EndTime"] },
+            { "StatusId", availableId },
+            { "Notes", "" },
+            { "AppointmentTypeId", canceledDoc["AppointmentTypeId"] },
+            { "UserId", BsonNull.Value },
+            { "IsDeleted", false },
+            { "DeletedAt", BsonNull.Value }
+        };
+
+        _raw.InsertOne(availableDoc);
+        return true;
     }
+
 
     public bool RescheduleBooked(string id, string clientId, DateTimeOffset start, DateTimeOffset end)
     {
