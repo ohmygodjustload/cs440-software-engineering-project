@@ -130,13 +130,13 @@ export class CalendarComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(items => {
       this.loading = false;
+      const visibleItems = this.filterDuplicateCanceled(items);
       for (const day of this.days) {
         const next = new Date(day.date.getFullYear(), day.date.getMonth(), day.date.getDate() + 1);
-        day.items = items.filter(item =>
-        new Date(item.startDateTime) < next && new Date(item.endDateTime) > day.date)
-        .sort((a, b) => Date.parse(a.startDateTime) - Date.parse(b.startDateTime));
+        day.items = visibleItems.filter(item =>
+          new Date(item.startDateTime) < next && new Date(item.endDateTime) > day.date)
+          .sort((a, b) => Date.parse(a.startDateTime) - Date.parse(b.startDateTime));
       }
-
     });
     this.refresh();
   }
@@ -300,7 +300,29 @@ export class CalendarComponent implements OnInit {
       .subscribe(({clientItems: clientAppointments, providerItems: providerAppointments}) => {
         this.clientAppointmentIds = new Set(clientAppointments.map(item => item.id));
         this.providerAppointmentIds = new Set(providerAppointments.map(item => item.id));
+        for (const day of this.days) {
+          day.items = this.filterDuplicateCanceled(day.items);
+        }
       });
+  }
+
+  private filterDuplicateCanceled(items: CalendarItem[]): CalendarItem[] {
+    const activeSlotTimes = new Set(
+      items
+        .filter(item => item.status === 'Available' || item.status === 'Booked')
+        .map(item => `${item.startDateTime}|${item.endDateTime}`)
+    );
+
+    return items.filter(item => {
+      if (
+        item.status === 'Canceled' &&
+        !this.clientAppointmentIds.has(item.id) &&
+        activeSlotTimes.has(`${item.startDateTime}|${item.endDateTime}`)
+      ) {
+        return false;
+      }
+      return true;
+    });
   }
 
 }
