@@ -67,7 +67,7 @@ export interface ReportSummaryItem {
     readonly appointmentStatuses: readonly AppointmentStatus[] = [
         'Available',
         'Booked',
-        'Completed'
+        'Canceled'
     ];
     readonly accountStatuses: readonly ('Active' | 'Inactive')[] = ['Active', 'Inactive'];
 
