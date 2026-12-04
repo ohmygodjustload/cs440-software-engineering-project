@@ -58,7 +58,7 @@ describe('AdminReportsComponent', () => {
         providerId: 'u2',
         providerName: 'Dr. Sam Taylor',
         userId: 'u1',
-        status: 'Completed'
+        status: 'Booked'
         },
         {
         id: 'a2',
@@ -101,7 +101,7 @@ describe('AdminReportsComponent', () => {
         startDate: '2026-11-01',
         endDate: '2026-11-15',
         category: 'Medical',
-        status: 'Completed'
+        status: 'Booked'
         });
 
         expect(component.appointmentRows.length).toBe(1);
