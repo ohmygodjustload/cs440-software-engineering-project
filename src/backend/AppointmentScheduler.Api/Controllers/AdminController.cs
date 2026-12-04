@@ -20,11 +20,13 @@ public sealed class AdminController(
     IAppointmentAuditStore? audit = null) : ControllerBase
 {
     [HttpGet("accounts")]
-    public ActionResult<IReadOnlyList<User>> Accounts([FromQuery] string? search = null)
+    public ActionResult<IReadOnlyList<User>> Accounts(
+        [FromQuery] string? search = null,
+        [FromQuery] bool includeInactive = false)
     {
         var normalized = search?.Trim();
         var result = users.GetAll()
-            .Where(user => user.IsActive)
+            .Where(user => includeInactive || user.IsActive)
             .Where(user => string.IsNullOrWhiteSpace(normalized) ||
                 $"{user.FirstName} {user.LastName} {user.Username} {user.Email} {user.Phone}"
                     .Contains(normalized, StringComparison.OrdinalIgnoreCase))

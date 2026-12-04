@@ -101,7 +101,8 @@ describe('AppComponent', () => {
       'Requests',
       'Accounts',
       'Appointments',
-      'Activity'
+      'Activity',
+      'Report',
     ]);
   });
 

@@ -48,7 +48,8 @@ const ADMIN_NAV: readonly NavLink[] = [
   { label: 'Requests', path: '/requests' },
   { label: 'Accounts', path: '/accounts' },
   { label: 'Appointments', path: '/appointments-admin' },
-  { label: 'Activity', path: '/activity' }
+  { label: 'Activity', path: '/activity' },
+  { label: 'Report', path: '/report' }
 ];
 const PROVIDER_NAV: readonly NavLink[] = [
   { label: 'Home', path: '/home-provider' },

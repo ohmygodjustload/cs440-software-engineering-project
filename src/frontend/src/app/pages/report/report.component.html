@@ -1,0 +1,255 @@
+<main class="reports-terminal">
+    <header>
+        <div>
+        <h1>Report Generator</h1>
+        <p>Generate and filter appointment and account reports across a reporting period.</p>
+        </div>
+        <div class="header-actions">
+        <button
+            type="button"
+            class="secondary-action"
+            [disabled]="loading"
+            (click)="loadReportData()"
+        >
+            {{ loading ? 'Refreshing…' : 'Refresh' }}
+        </button>
+        <button
+            type="button"
+            class="secondary-action"
+            [disabled]="loading || !hasActiveFilters"
+            (click)="clearFilters()"
+        >
+            Reset filters
+        </button>
+        <button
+            type="button"
+            class="primary-action"
+            [disabled]="loading || activeResultCount === 0"
+            (click)="exportCsv()"
+        >
+            Export CSV
+        </button>
+        </div>
+    </header>
+
+    <form class="report-controls" [formGroup]="filterForm" (ngSubmit)="generateReport()">
+        <div class="report-type-toggle" role="group" aria-label="Report target">
+        <label class="toggle-pill" [class.toggle-pill--active]="activeReportType === 'appointments'">
+            <input type="radio" formControlName="reportType" value="appointments" />
+            <span>Appointments Report</span>
+        </label>
+        <label class="toggle-pill" [class.toggle-pill--active]="activeReportType === 'accounts'">
+            <input type="radio" formControlName="reportType" value="accounts" />
+            <span>Accounts Report</span>
+        </label>
+        </div>
+
+        <label class="search-field">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+            d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            />
+        </svg>
+        <input
+            type="search"
+            formControlName="search"
+            [placeholder]="
+            activeReportType === 'appointments'
+                ? 'Search by title, provider, or client'
+                : 'Search by name, username, or email'
+            "
+            aria-label="Search report results"
+        />
+        </label>
+
+        <div class="filter-grid">
+        <label class="filter-pill">
+            <span>Account Type</span>
+            <select formControlName="accountType" aria-label="Filter by account type">
+            <option value="">All account types</option>
+            <option value="client">Client</option>
+            <option value="provider">Service Provider</option>
+            <option value="admin">Admin</option>
+            </select>
+        </label>
+
+        <label class="filter-pill">
+            <span>From</span>
+            <input
+            type="date"
+            formControlName="startDate"
+            aria-label="Reporting period start date"
+            />
+        </label>
+
+        <label class="filter-pill">
+            <span>To</span>
+            <input
+            type="date"
+            formControlName="endDate"
+            aria-label="Reporting period end date"
+            />
+        </label>
+
+        <label class="filter-pill">
+            <span>Category</span>
+            <select formControlName="category" aria-label="Filter by category">
+            <option value="">All categories</option>
+            @for (category of categories; track category) {
+                <option [value]="category">{{ category }}</option>
+            }
+            </select>
+        </label>
+
+        <label class="filter-pill">
+            <span>Status</span>
+            <select formControlName="status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            @for (status of statusOptions; track status) {
+                <option [value]="status">{{ status }}</option>
+            }
+            </select>
+        </label>
+
+        @if (activeReportType === 'accounts') {
+            <label class="checkbox-pill">
+                <input
+                type="checkbox"
+                formControlName="showInactive"
+                aria-label="Show inactive accounts"
+                />
+                <span>Show inactive</span>
+            </label>
+        }
+        </div>
+    </form>
+
+    @if (loading) {
+        <app-loading label="Generating report…"></app-loading>
+    } @else if (error) {
+        <div class="report-error" role="alert">
+        <p>{{ error }}</p>
+        <button type="button" class="primary-action" (click)="loadReportData()">Try again</button>
+        </div>
+    } @else {
+        <section class="summary-strip" aria-label="Report summary metrics">
+        @for (metric of summaryMetrics; track metric.label) {
+            <div class="summary-card">
+            <span class="summary-label">{{ metric.label }}</span>
+            <strong class="summary-value">{{ metric.value }}</strong>
+            </div>
+        }
+        </section>
+
+        @if (activeReportType === 'appointments') {
+        <section class="report-table" aria-label="Appointments report results">
+            <div class="report-row report-row--appointments report-row--header" aria-hidden="true">
+            <span>Date &amp; Time</span>
+            <span>Appointment</span>
+            <span>Category</span>
+            <span>Provider / Client</span>
+            <span>Status</span>
+            </div>
+
+            @for (row of paginatedAppointments; track row.id) {
+            <div class="report-row report-row--appointments">
+                <time>{{ row.startDateTime | date:'medium' }}</time>
+                <span class="row-primary">{{ row.title }}</span>
+                <span>{{ row.category }}</span>
+                <span class="row-participants">
+                <strong>Provider:</strong> {{ row.providerName }}<br />
+                <strong>Client:</strong> {{ row.clientName }}
+                </span>
+                <span>
+                <span class="status-badge" [attr.data-status]="row.status.toLowerCase()">
+                    {{ row.status }}
+                </span>
+                </span>
+            </div>
+            } @empty {
+            <div class="report-empty">
+                No appointments match the selected reporting period and filters.
+            </div>
+            }
+        </section>
+        } @else {
+        <section class="report-table" aria-label="Accounts report results">
+            <div class="report-row report-row--accounts report-row--header" aria-hidden="true">
+            <span>Account</span>
+            <span>Account Type</span>
+            <span>Categories</span>
+            <span>Period Activity</span>
+            <span>Status</span>
+            </div>
+
+            @for (row of paginatedAccounts; track row.id) {
+            <div class="report-row report-row--accounts">
+                <div>
+                <div class="row-primary">{{ row.fullName }}</div>
+                <div class="row-secondary">{{ row.username }} · {{ row.email }}</div>
+                </div>
+                <span>{{ row.accountTypes.join(', ') }}</span>
+                <span>{{ row.serviceTypes.length ? row.serviceTypes.join(', ') : '—' }}</span>
+                <span>
+                <strong>{{ row.appointmentsInPeriod }}</strong>
+                {{ row.appointmentsInPeriod === 1 ? 'appointment' : 'appointments' }}
+                @if (row.lastActivityDate) {
+                    <div class="row-secondary">Last: {{ row.lastActivityDate | date:'mediumDate' }}</div>
+                }
+                </span>
+                <span>
+                <span class="status-badge" [attr.data-status]="row.status.toLowerCase()">
+                    {{ row.status }}
+                </span>
+                </span>
+            </div>
+            } @empty {
+            <div class="report-empty">
+                No accounts match the selected reporting period and filters.
+            </div>
+            }
+        </section>
+        }
+
+        <nav class="report-pagination" aria-label="Report pages">
+        @if (showPrevious) {
+            <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="currentPage === 1"
+            aria-label="Previous report page group"
+            >
+            <span aria-hidden="true">←</span>
+            </button>
+        }
+
+        @for (page of pageNumbers; track page) {
+            <button
+            type="button"
+            [class.report-page--active]="page === currentPage"
+            [attr.aria-current]="page === currentPage ? 'page' : null"
+            [attr.aria-label]="'Show report page ' + page"
+            (click)="selectPage(page)"
+            >
+            {{ page }}
+            </button>
+        }
+
+        @if (showNext) {
+            <button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="currentPage >= totalPages"
+            aria-label="Next report page group"
+            >
+            <span aria-hidden="true">→</span>
+            </button>
+        }
+        </nav>
+    }
+</main>
