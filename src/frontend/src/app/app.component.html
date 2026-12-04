@@ -23,6 +23,11 @@
             routerLinkActive="app-nav__link--active"
             ariaCurrentWhenActive="page"
             [routerLinkActiveOptions]="{ exact: true }"
+            [class.app-nav__link--unread]="
+              (link.label === 'Notifications' || link.label === 'Activity') &&
+              hasUnreadNotifications &&
+              link.path !== currentPath
+            "
             >{{ link.label }}</a
           >
         </li>

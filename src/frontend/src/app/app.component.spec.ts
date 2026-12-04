@@ -2,20 +2,30 @@
  * app.component.spec.ts — unit tests for AppComponent, the application shell.
  *
  * Purpose: guards the parts of the shell the rest of the team depends on — the application name in
- * the top bar, one navigation link per destination (in order), and the router outlet that pages are
- * rendered into. Adding a destination to the menu means updating this test as well.
- *
+ * the top bar, one navigation link per destination (in order), the router outlet that pages are
+ * rendered into, the unread-notification emphasis on the Notifications/Activity tab, the route
+ * fade behavior, and the enhanced-account navigation. Adding a destination to the menu means
+ * updating this test as well.
  */
 
 import { Component } from '@angular/core';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import {
+  ComponentFixture,
+  discardPeriodicTasks,
+  fakeAsync,
+  TestBed,
+  tick
+} from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
 
 import { AuthService } from './core/services/auth.service';
 import { ToastService } from './core/services/toast.service';
 import { NotificationsService } from './core/services/notifications.service';
 import { AppComponent } from './app.component';
+import { AppNotification } from './core/models/notification';
 
 describe('AppComponent', () => {
   let authService: jasmine.SpyObj<AuthService>;
@@ -32,7 +42,9 @@ describe('AppComponent', () => {
       imports: [AppComponent],
       providers: [
         provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter([]),
+
         { provide: AuthService, useValue: authService },
         { provide: ToastService, useValue: toastService },
         { provide: NotificationsService, useValue: notificationsService }
@@ -167,6 +179,135 @@ describe('AppComponent', () => {
     expect(toastService.showLoggedOut).toHaveBeenCalled();
     expect(order).toEqual(['clear', 'showLoggedOut']);
   });
+
+  describe('notification badge', () => {
+    const signedInUser = {
+      id: 'user-id',
+      firstName: 'Jane',
+      lastName: 'Porter',
+      username: 'JanePorter123',
+      isClient: true,
+      isServiceProvider: false,
+      isAdmin: false
+    };
+
+    const adminUser = {
+      ...signedInUser,
+      id: 'admin-id',
+      isClient: false,
+      isServiceProvider: false,
+      isAdmin: true
+    };
+
+    const unreadNotification: AppNotification = {
+      id: 'n1',
+      userId: 'user-id',
+      event: 'appointment-created',
+      eventLabel: 'Appointment created',
+      message: 'Annual physical',
+      createdAt: '2026-09-18T15:40:00Z',
+      isRead: false
+    };
+
+    beforeEach(() => {
+      authService.getCurrentUser.and.returnValue(signedInUser);
+    });
+
+    function findLink(
+      fixture: ComponentFixture<AppComponent>,
+      label: string
+    ): HTMLAnchorElement | undefined {
+      const links = Array.from(
+        fixture.nativeElement.querySelectorAll('.app-nav__link')
+      ) as HTMLAnchorElement[];
+      return links.find((l) => l.textContent?.trim() === label);
+    }
+
+    function settle(fixture: ComponentFixture<AppComponent>): void {
+      fixture.detectChanges();
+      tick(1000);
+      fixture.detectChanges();
+    }
+
+    it('should not emphasize "Notifications" when there are no unread notifications', fakeAsync(() => {
+      notificationsService.getNotifications.and.returnValue(of([]));
+      const fixture = TestBed.createComponent(AppComponent);
+      settle(fixture);
+
+      const link = findLink(fixture, 'Notifications');
+      expect(link).toBeDefined();
+      expect(link!.classList.contains('app-nav__link--unread')).toBeFalse();
+      discardPeriodicTasks();
+    }));
+
+    it('should emphasize the "Notifications" tab when there are unread notifications', fakeAsync(() => {
+      notificationsService.getNotifications.and.returnValue(
+        of([
+          { ...unreadNotification },
+          { ...unreadNotification, id: 'n2', isRead: true }
+        ])
+      );
+      const fixture = TestBed.createComponent(AppComponent);
+      settle(fixture);
+
+      const link = findLink(fixture, 'Notifications');
+      expect(link).toBeDefined();
+      expect(link!.classList.contains('app-nav__link--unread')).toBeTrue();
+      discardPeriodicTasks();
+    }));
+
+    it('should emphasize the "Activity" tab for admin users', fakeAsync(() => {
+      authService.getCurrentUser.and.returnValue(adminUser);
+      const http = TestBed.inject(HttpTestingController);
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      tick(1000);
+
+      const reqs = http.match((r) => r.url.includes('/api/admin/activity'));
+      expect(reqs.length).toBeGreaterThan(0);
+      reqs.forEach((r) => r.flush([{ id: 'a1', isRead: false }]));
+
+      settle(fixture);
+      const link = findLink(fixture, 'Activity');
+      expect(link).toBeDefined();
+      expect(link!.classList.contains('app-nav__link--unread')).toBeTrue();
+      discardPeriodicTasks();
+    }));
+
+    it('should NOT emphasize the "Notifications" tab when already on that page', fakeAsync(() => {
+      notificationsService.getNotifications.and.returnValue(
+        of([{ ...unreadNotification, id: 'n-on-page' }])
+      );
+      const fixture = TestBed.createComponent(AppComponent);
+      const router = TestBed.inject(Router);
+      Object.defineProperty(router, 'url', { value: '/notifications', configurable: true });
+      settle(fixture);
+
+      const link = findLink(fixture, 'Notifications');
+      expect(link).toBeDefined();
+      expect(link!.classList.contains('app-nav__link--unread')).toBeFalse();
+      discardPeriodicTasks();
+    }));
+
+    it('should NOT emphasize the "Activity" tab when already on that page (admin)', fakeAsync(() => {
+      authService.getCurrentUser.and.returnValue(adminUser);
+      const http = TestBed.inject(HttpTestingController);
+      const fixture = TestBed.createComponent(AppComponent);
+      const router = TestBed.inject(Router);
+      Object.defineProperty(router, 'url', { value: '/activity', configurable: true });
+      fixture.detectChanges();
+      tick(1000);
+
+      http.match((r) => r.url.includes('/api/admin/activity'))
+        .forEach((r) => r.flush([{ id: 'a1', isRead: false }]));
+
+      settle(fixture);
+      const link = findLink(fixture, 'Activity');
+      expect(link).toBeDefined();
+      expect(link!.classList.contains('app-nav__link--unread')).toBeFalse();
+      discardPeriodicTasks();
+    }));
+  });
 });
 
 /**
@@ -215,6 +356,7 @@ describe('AppComponent route fade (fallback without view transitions)', () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [
+        provideHttpClient(),
         provideRouter([
           { path: 'first', component: FirstPageComponent },
           { path: 'second', component: SecondPageComponent },
@@ -373,8 +515,7 @@ describe('AppComponent with native view transitions', () => {
     tick();
     fixture.detectChanges();
 
-    // The manual fade would hide the page here; with native view transitions it stays visible
-    // so the browser can cross-fade the old and new page without a blank frame.
+    // With native view transitions the page stays visible so the browser can cross-fade.
     expect(container.textContent).toContain('second page');
     expect(container.classList.contains('route-hidden')).toBeFalse();
 
@@ -395,8 +536,7 @@ describe('AppComponent with native view transitions', () => {
     fixture.detectChanges();
     expect(container.classList.contains('route-hidden')).toBeFalse();
 
-    // Sign in: LoginComponent navigates to the role's home page; the browser cross-fades and
-    // the manual fade never hides the page.
+    // Sign in: LoginComponent navigates to the role's home page.
     void router.navigateByUrl('/home');
     tick(250);
     fixture.detectChanges();
@@ -413,15 +553,22 @@ describe('AppComponent with native view transitions', () => {
     expect(container.classList.contains('route-hidden')).toBeFalse();
   }));
 
-  it('offers both bbooking and creation links for the same enhanced account', () => {
-    authService.getCurrentUser.and.returnValue({ id: 'both', firstName: 'Jane', lastName: 'Doe', username: 'jane',
-      isClient: true, isServiceProvider: true, isAdmin: false});
-      const component = TestBed.createComponent(AppComponent).componentInstance;
-      const paths = component.navLinks.map(link => link.path);
-      expect(paths).toContain('/enhanced-home');
-      expect(paths).toContain('/appointments');
-      expect(paths).toContain('/create-slots');
-      expect(component.title).toBe('BAAAM / ENHANCED');
+  it('offers both booking and creation links for the same enhanced account', () => {
+    authService.getCurrentUser.and.returnValue({
+      id: 'both',
+      firstName: 'Jane',
+      lastName: 'Doe',
+      username: 'jane',
+      isClient: true,
+      isServiceProvider: true,
+      isAdmin: false
     });
+    const component = TestBed.createComponent(AppComponent).componentInstance;
+    const paths = component.navLinks.map((link) => link.path);
 
+    expect(paths).toContain('/enhanced-home');
+    expect(paths).toContain('/appointments');
+    expect(paths).toContain('/create-slots');
+    expect(component.title).toBe('BAAAM / ENHANCED');
+  });
 });
