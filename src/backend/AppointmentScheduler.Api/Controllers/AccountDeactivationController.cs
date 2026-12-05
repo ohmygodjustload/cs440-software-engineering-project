@@ -23,6 +23,7 @@ public sealed class AccountDeactivationController(
     IActivityStore activity,
     IAppointmentAuditStore audit,
     INotificationService notifications,
+    INotificationStore notificationStore,
     IServiceProvider services,
     IOptions<MongoDbSettings> options) : ControllerBase
 {
@@ -80,11 +81,19 @@ public sealed class AccountDeactivationController(
             if (!users.Update(user))
                 return Conflict("The account could not be updated. Please retry.");
 
-            activity.Add(
-                "ACCOUNT_DEACTIVATED",
-                $"Account deactivated: {user.Username}.",
-                adminId,
-                user.Id);
+            foreach (var recipient in users.GetAll()
+                .Where(account => account.IsAdmin && account.IsActive))
+            {
+                notificationStore.Add(new Notification
+                {
+                    UserId = recipient.Id,
+                    Event = "account-deactivated",
+                    EventLabel = "Account deactivated",
+                    Message = $"{user.Username} deactivated by {admin.Username}.",
+                    CreatedAt = now,
+                    IsRead = false
+                });
+            }
         }
 
         var canceledCount = 0;

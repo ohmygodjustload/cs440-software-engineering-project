@@ -98,8 +98,7 @@ export class AccountsComponent implements OnInit {
   loadAccounts(): void {
     this.loading = true;
     this.error = null;
-    this.http.get<User[]>('/api/admin/accounts').subscribe({
-      next: (accounts) => {
+    this.http.get<User[]>('/api/admin/accounts?includeInactive=true').subscribe({      next: (accounts) => {
         this.accounts = accounts ?? [];
         this.filterAccounts();
         this.loading = false;

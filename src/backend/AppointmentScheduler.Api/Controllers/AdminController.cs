@@ -132,8 +132,9 @@ public sealed class AdminController(
         string search)
     {
         var clientIds = users.GetAll()
-            .Where(user => user.IsActive &&
-                $"{user.FirstName} {user.LastName}".Contains(search, StringComparison.OrdinalIgnoreCase))
+            .Where(user =>
+                $"{user.FirstName} {user.LastName} {user.Username}"
+                    .Contains(search, StringComparison.OrdinalIgnoreCase))
             .Select(user => user.Id)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
