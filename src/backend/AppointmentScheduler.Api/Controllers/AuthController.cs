@@ -285,7 +285,7 @@ public sealed class AuthController : ControllerBase
             return "Your request is yet to be reviewed by an admin. Please try again later.";
         }
 
-        return "Account is pending approval.";
+        return "Your account has been terminated.";
     }
 
     private User BuildUser(RegisterUserRequest request) => new()

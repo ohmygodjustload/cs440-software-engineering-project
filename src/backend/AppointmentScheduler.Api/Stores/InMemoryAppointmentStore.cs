@@ -93,9 +93,27 @@ public sealed class InMemoryAppointmentStore : IAppointmentStore
     {
         lock (_slotGate)
         {
-            if (!TryGetBookedForClient(id, clientId, out var cur)) return false;
-            cur!.Status = AppointmentStatus.Canceled;
-            cur.CanceledAt = DateTimeOffset.UtcNow;
+            if (!TryGetBookedForClient(id, clientId, out var booking))
+                return false;
+
+            booking!.Status = AppointmentStatus.Canceled;
+            booking.CanceledAt = DateTimeOffset.UtcNow;
+
+            AddSlot(new Appointment
+            {
+                Title = booking.Title,
+                Category = booking.Category,
+                StartDateTime = booking.StartDateTime,
+                EndDateTime = booking.EndDateTime,
+                ProviderId = booking.ProviderId,
+                ProviderName = booking.ProviderName,
+                AppointmentTypeId = booking.AppointmentTypeId,
+                Location = booking.Location,
+                Status = AppointmentStatus.Available,
+                UserId = null,
+                Notes = null
+            });
+
             return true;
         }
     }

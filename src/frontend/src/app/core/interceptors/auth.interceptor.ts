@@ -1,11 +1,37 @@
-import {HttpInterceptorFn} from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import {inject} from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 
 import {AuthService} from '../services/auth.service';
 
 /** Sends the stored JWT as `Authorization: Bearer` on calls to our API so the backend knows who is signed in. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!req.url.startsWith('/api/') || req.headers.has('Authorization')) return next(req);
-  const token = inject(AuthService).getToken();
-  return next(token ? req.clone({setHeaders: {Authorization: `Bearer ${token}`}}) : req);
+  if (!req.url.startsWith('/api/')) return next(req);
+
+const auth = inject(AuthService);
+const router = inject(Router);
+const token = auth.getToken();
+
+const request = token && !req.headers.has('Authorization')
+  ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+  : req;
+
+return next(request).pipe(
+  catchError(error => {
+    if (
+      error instanceof HttpErrorResponse &&
+      error.status === 401 &&
+      token &&
+      auth.getToken() === token &&
+      request.headers.get('Authorization') === `Bearer ${token}` &&
+      !req.url.startsWith('/api/auth/')
+    ) {
+      auth.clearToken();
+      void router.navigateByUrl('/login');
+    }
+
+    return throwError(() => error);
+  })
+);
 };

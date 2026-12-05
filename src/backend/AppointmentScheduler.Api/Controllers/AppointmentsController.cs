@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AppointmentScheduler.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 /// <summary>
 /// Manage appointments: list, retrieve, create, update and cancel (soft-delete).
@@ -19,7 +20,8 @@ public sealed class AppointmentsController(
     IUserStore? users = null,
     INotificationService? notificationService = null,
     IActivityStore? activity = null,
-    IAppointmentAuditStore? audit = null) : ControllerBase {
+    IAppointmentAuditStore? audit = null) : ControllerBase
+{
     /// <summary>
     /// List appointments with optional filtering and paging.
     /// </summary>
@@ -41,8 +43,10 @@ public sealed class AppointmentsController(
         [FromQuery] AppointmentStatus? status,
         [FromQuery] string? providerId,
         [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 20) {
-        if (from.HasValue && to.HasValue && to.Value < from.Value) {
+        [FromQuery] int pageSize = 20)
+    {
+        if (from.HasValue && to.HasValue && to.Value < from.Value)
+        {
             return BadRequest("to must not be before from.");
         }
 
@@ -51,27 +55,32 @@ public sealed class AppointmentsController(
 
         var query = store.GetAll().AsQueryable();
 
-        if (from.HasValue) {
+        if (from.HasValue)
+        {
             // Half-open [from, to): an appointment ending exactly at `from`
             // belongs to the previous range.
             query = query.Where(a => a.EndDateTime > from.Value);
         }
 
-        if (to.HasValue) {
+        if (to.HasValue)
+        {
             // Half-open [from, to): an appointment starting exactly at `to`
             // belongs to the next range.
             query = query.Where(a => a.StartDateTime < to.Value);
         }
 
-        if (category.HasValue) {
+        if (category.HasValue)
+        {
             query = query.Where(a => a.Category == category.Value);
         }
 
-        if (status.HasValue) {
+        if (status.HasValue)
+        {
             query = query.Where(a => a.Status == status.Value);
         }
 
-        if (!string.IsNullOrWhiteSpace(providerId)) {
+        if (!string.IsNullOrWhiteSpace(providerId))
+        {
             query = query.Where(a => a.ProviderId == providerId);
         }
 
@@ -96,7 +105,8 @@ public sealed class AppointmentsController(
     [HttpGet("{id}")]
     [ProducesResponseType<Appointment>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<Appointment> GetById(string id) {
+    public ActionResult<Appointment> GetById(string id)
+    {
         var item = store.GetById(id);
         if (item is null) return NotFound();
         EnrichClientName(item);
@@ -111,12 +121,15 @@ public sealed class AppointmentsController(
     [HttpPost]
     [ProducesResponseType<Appointment>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public ActionResult<Appointment> Create([FromBody] CreateAppointmentDto dto) {
-        if (!dto.StartDateTime.HasValue || !dto.EndDateTime.HasValue) {
+    public ActionResult<Appointment> Create([FromBody] CreateAppointmentDto dto)
+    {
+        if (!dto.StartDateTime.HasValue || !dto.EndDateTime.HasValue)
+        {
             return BadRequest("StartDateTime and EndDateTime are required.");
         }
 
-        if (dto.EndDateTime.Value <= dto.StartDateTime.Value) {
+        if (dto.EndDateTime.Value <= dto.StartDateTime.Value)
+        {
             return BadRequest("EndDateTime must be after StartDateTime.");
         }
 
@@ -124,12 +137,14 @@ public sealed class AppointmentsController(
         // provider ids pass through so demo flows without a Provider row keep working.
         var providerId = dto.ProviderId.Trim();
         var provider = providerStore?.GetById(providerId);
-        if (provider is { IsApproved: false }) {
+        if (provider is { IsApproved: false })
+        {
             return StatusCode(StatusCodes.Status403Forbidden,
                 "This service provider has not been approved by an admin yet.");
         }
 
-        var appointment = new Appointment {
+        var appointment = new Appointment
+        {
             Title = dto.Title.Trim(),
             Category = dto.Category!.Value,
             StartDateTime = dto.StartDateTime.Value,
@@ -185,7 +200,8 @@ public sealed class AppointmentsController(
     [ProducesResponseType<IReadOnlyList<Appointment>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public ActionResult<IReadOnlyList<Appointment>> GetMine() {
+    public ActionResult<IReadOnlyList<Appointment>> GetMine()
+    {
         if (currentUser?.UserId is not { } userId) return Unauthorized();
         if (users?.GetById(userId) is not { IsClient: true, IsActive: true }) return Forbid();
         var mineItems = store.GetAll()
@@ -229,7 +245,8 @@ public sealed class AppointmentsController(
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public ActionResult<Appointment> UpdateNotes(string id, [FromBody] UpdateNotesDto dto) {
+    public ActionResult<Appointment> UpdateNotes(string id, [FromBody] UpdateNotesDto dto)
+    {
         var (existing, error) = RequireOwnedFutureBooking(id);
         if (error is not null) return error;
 
@@ -255,7 +272,8 @@ public sealed class AppointmentsController(
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public ActionResult<Appointment> CancelBooking(string id) {
+    public ActionResult<Appointment> CancelBooking(string id)
+    {
         var (existing, error) = RequireOwnedFutureBooking(id);
         if (error is not null) return error;
 
@@ -287,9 +305,11 @@ public sealed class AppointmentsController(
     [ProducesResponseType<Appointment>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<Appointment> Update(string id, [FromBody] UpdateAppointmentDto dto) {
+    public ActionResult<Appointment> Update(string id, [FromBody] UpdateAppointmentDto dto)
+    {
         var existing = store.GetById(id);
-        if (existing is null) {
+        if (existing is null)
+        {
             return NotFound();
         }
 
@@ -305,27 +325,33 @@ public sealed class AppointmentsController(
 
         var startDateTime = dto.StartDateTime ?? existing.StartDateTime;
         var endDateTime = dto.EndDateTime ?? existing.EndDateTime;
-        if (endDateTime <= startDateTime) {
+        if (endDateTime <= startDateTime)
+        {
             return BadRequest("EndDateTime must be after StartDateTime.");
         }
 
-        if (dto.Title is not null) {
-            if (string.IsNullOrWhiteSpace(dto.Title)) {
+        if (dto.Title is not null)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Title))
+            {
                 return BadRequest("Title cannot be empty.");
             }
 
             existing.Title = dto.Title.Trim();
         }
 
-        if (dto.Category.HasValue) {
+        if (dto.Category.HasValue)
+        {
             existing.Category = dto.Category.Value;
         }
 
         existing.StartDateTime = startDateTime;
         existing.EndDateTime = endDateTime;
 
-        if (dto.ProviderId is not null) {
-            if (string.IsNullOrWhiteSpace(dto.ProviderId)) {
+        if (dto.ProviderId is not null)
+        {
+            if (string.IsNullOrWhiteSpace(dto.ProviderId))
+            {
                 return BadRequest("ProviderId cannot be empty.");
             }
 
@@ -334,20 +360,24 @@ public sealed class AppointmentsController(
 
             // Keep the denormalized ProviderName in sync when the provider changes,
             // unless the caller explicitly overrides it in the same request.
-            if (dto.ProviderName is null) {
+            if (dto.ProviderName is null)
+            {
                 existing.ProviderName = ResolveProviderName(trimmedProviderId);
             }
         }
 
-        if (dto.ProviderName is not null) {
+        if (dto.ProviderName is not null)
+        {
             existing.ProviderName = string.IsNullOrWhiteSpace(dto.ProviderName) ? null : dto.ProviderName.Trim();
         }
 
-        if (dto.Location is not null) {
+        if (dto.Location is not null)
+        {
             existing.Location = string.IsNullOrWhiteSpace(dto.Location) ? null : dto.Location.Trim();
         }
 
-        if (dto.Notes is not null) {
+        if (dto.Notes is not null)
+        {
             existing.Notes = string.IsNullOrWhiteSpace(dto.Notes) ? null : dto.Notes;
         }
 
@@ -357,23 +387,27 @@ public sealed class AppointmentsController(
             ? currentProviderId
             : existing.ProviderId;
 
-        if (dto.Status.HasValue) {
+        if (dto.Status.HasValue)
+        {
             existing.Status = dto.Status.Value;
         }
 
         if (dto.Status.HasValue
             && oldStatus != AppointmentStatus.Canceled
             && existing.Status == AppointmentStatus.Canceled
-            && !string.IsNullOrWhiteSpace(existing.UserId)) {
+            && !string.IsNullOrWhiteSpace(existing.UserId))
+        {
             notificationService?.OnAppointmentCancelled(
                 existing.UserId, notifyingProviderId, existing.Id, existing.Category, existing.Title, existing.Notes ?? string.Empty);
         }
 
         // NEW: Create notification when appointment status changes to Booked (first creation or booking)
         var statusChangedToBooked = dto.Status.HasValue && oldStatus != AppointmentStatus.Booked && dto.Status.Value == AppointmentStatus.Booked;
-        if (statusChangedToBooked) {
+        if (statusChangedToBooked)
+        {
             // Provider who owns the appointment - notification about appointment created
-            if (!string.IsNullOrWhiteSpace(existing.ProviderId)) {
+            if (!string.IsNullOrWhiteSpace(existing.ProviderId))
+            {
                 notificationService?.OnAppointmentCreated(
                     notifyingProviderId,
                     existing.Id,
@@ -381,7 +415,8 @@ public sealed class AppointmentsController(
                     existing.Title);
             }
             // Client who booked - notification about appointment booked
-            if (!string.IsNullOrWhiteSpace(existing.UserId)) {
+            if (!string.IsNullOrWhiteSpace(existing.UserId))
+            {
                 notificationService?.OnAppointmentBooked(
                     existing.UserId,
                     notifyingProviderId,
@@ -392,7 +427,8 @@ public sealed class AppointmentsController(
             }
         }
 
-        if (!store.Update(existing)) {
+        if (!store.Update(existing))
+        {
             return Conflict("The appointment was modified by another process. Please retry.");
         }
 
@@ -425,19 +461,23 @@ public sealed class AppointmentsController(
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public IActionResult Delete(string id) {
+    public IActionResult Delete(string id)
+    {
         var existing = store.GetById(id);
-        if (existing is null) {
+        if (existing is null)
+        {
             return NotFound();
         }
 
         var adminId = currentUser?.UserId;
-        if (existing.Status == AppointmentStatus.Booked) {
+        if (existing.Status == AppointmentStatus.Booked)
+        {
             var clientId = existing.UserId;
             if (!store.CancelBooked(id))
                 return Conflict("The appointment was modified by another process. Please retry.");
 
-            if (!string.IsNullOrWhiteSpace(adminId)) {
+            if (!string.IsNullOrWhiteSpace(adminId))
+            {
                 audit?.Add(new AppointmentAuditEntry
                 {
                     AppointmentId = existing.Id,
@@ -457,11 +497,13 @@ public sealed class AppointmentsController(
             return NoContent();
         }
 
-        if (existing.Status == AppointmentStatus.Available) {
+        if (existing.Status == AppointmentStatus.Available)
+        {
             if (!store.SoftDeleteSlot(id))
                 return Conflict("Slot is no longer available.");
 
-            if (!string.IsNullOrWhiteSpace(adminId)) {
+            if (!string.IsNullOrWhiteSpace(adminId))
+            {
                 audit?.Add(new AppointmentAuditEntry
                 {
                     AppointmentId = existing.Id,
@@ -496,7 +538,8 @@ public sealed class AppointmentsController(
     private bool IsProviderVisible(string providerId) =>
         providerStore?.GetById(providerId) is not { IsApproved: false };
 
-    private (Appointment? Appointment, ActionResult? Error) RequireOwnedFutureBooking(string id) {
+    private (Appointment? Appointment, ActionResult? Error) RequireOwnedFutureBooking(string id)
+    {
         if (currentUser?.UserId is not { } userId) return (null, Unauthorized());
         if (users?.GetById(userId) is not { IsClient: true, IsActive: true }) return (null, Forbid());
 
@@ -512,7 +555,8 @@ public sealed class AppointmentsController(
     /// Prefer the authenticated User id that owns the provider account when the appointment's
     /// ProviderId is a Provider document id rather than a User id.
     /// </summary>
-    private string ResolveOwnerUserId(Appointment appointment) {
+    private string ResolveOwnerUserId(Appointment appointment)
+    {
         if (users?.GetById(appointment.ProviderId) is { IsServiceProvider: true })
             return appointment.ProviderId;
         return appointment.ProviderId;

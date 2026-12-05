@@ -3,6 +3,7 @@ using AppointmentScheduler.Api.Models;
 using AppointmentScheduler.Api.Services;
 using AppointmentScheduler.Api.Stores;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace AppointmentScheduler.Api.Controllers;
 
@@ -11,6 +12,7 @@ namespace AppointmentScheduler.Api.Controllers;
 /// notification stream received by every account.
 /// </summary>
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public sealed class NotificationsController(
     ICurrentUser currentUser,
