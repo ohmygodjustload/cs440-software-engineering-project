@@ -138,6 +138,13 @@ export const routes: Routes = [
       import('./pages/activity/activity.component').then((m) => m.ActivityComponent)
   },
   {
+    path: 'report',
+    title: 'Report · BAAAM Scheduling System',
+    canActivate: [authGuard, adminGuard],
+    loadComponent: () =>
+      import('./pages/report/report.component').then((m) => m.AdminReportsComponent)
+  },
+  {
     path: 'notifications',
     title: 'Notifications · BAAAM Scheduling System',
     canActivate: [authGuard, nonAdminGuard],
