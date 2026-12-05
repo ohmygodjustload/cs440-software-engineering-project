@@ -1,0 +1,52 @@
+<!--
+  help.component.html — short per-role help for the /help route.
+
+  Purpose: reachable from the header Help link. Keeps the button useful for the
+  demo without shipping the full manual in the app.
+-->
+
+<div class="help-page">
+  <header class="help-intro">
+    <h1>Help</h1>
+    <p>
+      A short overview of what each role can do in BAAAM. Use the header tabs to
+      open each feature.
+    </p>
+  </header>
+
+  <section class="help-section" aria-labelledby="help-clients">
+    <h2 id="help-clients">Clients</h2>
+    <ul>
+      <li><strong>Home</strong> — find and book appointments by category (Medical, Beauty, Fitness).</li>
+      <li><strong>Appointments</strong> — view, change, or cancel your bookings.</li>
+      <li><strong>Calendar</strong> — see your schedule by day, week, or month.</li>
+      <li><strong>Notifications</strong> — read updates and set preferences under Settings.</li>
+      <li><strong>Statistics</strong> — review your booking summary.</li>
+      <li><strong>Settings</strong> — update your account and notification preferences.</li>
+    </ul>
+  </section>
+
+  <section class="help-section" aria-labelledby="help-providers">
+    <h2 id="help-providers">Service providers</h2>
+    <ul>
+      <li><strong>Home</strong> — manage your schedule and see who booked.</li>
+      <li><strong>Create appointment</strong> (or Create slots) — publish single or batch open slots.</li>
+      <li><strong>Appointments</strong> — edit or delete slots and review bookings.</li>
+      <li><strong>Calendar</strong> — see open slots and booked appointments.</li>
+      <li><strong>Statistics</strong> — review your provider summary.</li>
+      <li><strong>Settings</strong> — update your account details.</li>
+    </ul>
+  </section>
+
+  <section class="help-section" aria-labelledby="help-admins">
+    <h2 id="help-admins">Administrators</h2>
+    <ul>
+      <li><strong>Requests</strong> — approve provider applications, or reject them with a reason.</li>
+      <li><strong>Accounts</strong> — search and edit user accounts.</li>
+      <li><strong>Appointments</strong> — search and edit appointments across the system.</li>
+      <li><strong>Activity</strong> — review the activity log.</li>
+    </ul>
+  </section>
+
+  <p class="help-manual">The full user manual is provided separately.</p>
+</div>

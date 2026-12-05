@@ -169,6 +169,7 @@
   white-space: nowrap;
 }
 
+.app-account__help,
 .app-account__signout {
   padding: 9px 14px;
 
@@ -183,10 +184,24 @@
   transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
+.app-account__help {
+  text-decoration: none;
+}
+
+.app-account__help:hover,
 .app-account__signout:hover {
   background: #f0efea;
 }
 
+.app-account__help--active {
+  background: #dce9ed;
+}
+
+.app-account__help--active:hover {
+  background: #dce9ed;
+}
+
+.app-account__help:focus-visible,
 .app-account__signout:focus-visible {
   outline: 2px solid #344b48;
   outline-offset: 3px;
@@ -231,6 +246,7 @@
   }
 
   .app-nav__link,
+  .app-account__help,
   .app-account__signout {
     transition: none;
   }
