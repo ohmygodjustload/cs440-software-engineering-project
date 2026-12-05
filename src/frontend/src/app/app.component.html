@@ -39,6 +39,13 @@
     <div class="app-account" aria-label="Signed-in account">
       <span class="app-account__initials" aria-hidden="true">{{ accountInitials }}</span>
       <span class="app-account__name">{{ accountDisplayName }}</span>
+      <a
+        class="app-account__help"
+        routerLink="/help"
+        routerLinkActive="app-account__help--active"
+        ariaCurrentWhenActive="page"
+        >Help</a
+      >
       <button class="app-account__signout" type="button" (click)="signOut()">Sign out</button>
     </div>
   }

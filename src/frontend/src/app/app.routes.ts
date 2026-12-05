@@ -192,6 +192,13 @@ export const routes: Routes = [
         .then(m => m.ProviderHomeComponent)
   },
   {
+    path: 'help',
+    title: 'Help · BAAAM Scheduling System',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/help/help.component').then((m) => m.HelpComponent)
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full'

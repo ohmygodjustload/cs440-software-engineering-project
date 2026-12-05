@@ -1,0 +1,54 @@
+:host {
+  display: block;
+  color: #344b48;
+  background: #f7f5f1;
+}
+
+.help-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+
+.help-intro h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.6px;
+}
+
+.help-intro p {
+  margin: 12px 0 28px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.help-section {
+  margin-bottom: 28px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: #faf9f6;
+  border: 1px solid #dedbd2;
+}
+
+.help-section h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.help-section ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.55;
+}
+
+.help-section li + li {
+  margin-top: 8px;
+}
+
+.help-manual {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #5a6b68;
+}
