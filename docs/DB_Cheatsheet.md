@@ -126,7 +126,7 @@ public class Status
 {
     [BsonId]
     public ObjectId Id { get; set; }
-    public string Name { get; set; } // Core state lookups: "Booked", "Completed", "Canceled", "Available", "Missed
+    public string Name { get; set; } // Core state lookups: "Booked", "Canceled", "Available"
 }
 ```
 

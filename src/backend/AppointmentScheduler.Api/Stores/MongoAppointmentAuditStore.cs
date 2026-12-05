@@ -115,9 +115,7 @@ public sealed class MongoAppointmentAuditStore : IAppointmentAuditStore
         {
             null or "" => null,
             "available" => AppointmentStatus.Available,
-            "completed" => AppointmentStatus.Completed,
             "canceled" or "cancelled" => AppointmentStatus.Canceled,
-            "missed" or "noshow" or "no-show" => AppointmentStatus.Missed,
             _ => AppointmentStatus.Booked
         };
 

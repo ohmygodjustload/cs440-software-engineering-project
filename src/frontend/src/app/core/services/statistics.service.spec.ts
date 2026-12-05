@@ -62,11 +62,10 @@ describe('StatisticsService', () => {
       .toBe('Bearer test-jwt');
 
     request.flush([
-      { id: 'done', status: 'Completed' },
       { id: 'cancel', status: 'Canceled' }
     ]);
 
-    expect(ids).toEqual(['done', 'cancel']);
+    expect(ids).toEqual(['cancel']);
   });
 
   it('does not request data without a signed-in account', () => {
@@ -102,12 +101,11 @@ describe('StatisticsService', () => {
       .toBe('Bearer test-jwt');
 
     request.flush([
-      { id: 'done', status: 'Completed', userId: 'customer-1' },
       { id: 'canceled', status: 'Canceled', userId: 'customer-2' },
       { id: 'canceled-slot', status: 'Canceled', userId: null }
     ]);
 
-    expect(ids).toEqual(['done', 'canceled', 'canceled-slot']);
+    expect(ids).toEqual(['canceled', 'canceled-slot']);
   });
 
   it('propagates API failures', () => {

@@ -232,7 +232,7 @@ describe('ProviderHomeComponent', () => {
       endDateTime: new Date(Date.now() - 169200000).toISOString(),
       providerId: 'p1',
       userId: 'c1',
-      status: 'Completed'
+      status: 'Booked'
     };
 
     TestBed.resetTestingModule();

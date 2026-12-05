@@ -17,8 +17,8 @@
 /** Mirrors `AppointmentCategory` (Medical = 0, Beauty = 1, Fitness = 2). */
 export type AppointmentCategory = 'Medical' | 'Beauty' | 'Fitness';
 
-/** Mirrors `AppointmentStatus` (Available = 0, Booked = 1, Completed = 2, Canceled = 3, Missed = 4). */
-export type AppointmentStatus = 'Available' | 'Booked' | 'Completed' | 'Canceled' | 'Missed';
+/** Mirrors `AppointmentStatus` (Available = 0, Booked = 1, Canceled = 2). */
+export type AppointmentStatus = 'Available' | 'Booked' | 'Canceled';
 
 /**
  * Response body of `GET /api/appointments` items, `GET /api/appointments/{id}`,

@@ -538,9 +538,7 @@ public sealed class MongoAppointmentStore : IAppointmentStore
         name?.Trim().ToLowerInvariant() switch
         {
             "available" => AppointmentStatus.Available,
-            "completed" => AppointmentStatus.Completed,
             "canceled" or "cancelled" => AppointmentStatus.Canceled,
-            "missed" or "noshow" or "no-show" => AppointmentStatus.Missed,
             _ => AppointmentStatus.Booked
         };
 

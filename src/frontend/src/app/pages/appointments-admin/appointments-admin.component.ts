@@ -27,7 +27,7 @@ export class AppointmentsAdminComponent implements OnInit {
   readonly expandedAppointments = new Set<string>();
   readonly categories: readonly AppointmentCategory[] = ['Medical', 'Beauty', 'Fitness'];
   /** Statuses that the admin can filter the appointment list by. */
-  readonly statuses: readonly AppointmentStatus[] = ['Booked', 'Available', 'Canceled', 'Completed', 'Missed'];
+  readonly statuses: readonly AppointmentStatus[] = ['Booked', 'Available', 'Canceled'];
   /** Scope a search to a specific appointment field so shared names don't clash. */
   readonly searchByOptions: readonly { value: SearchBy; label: string }[] = [
     { value: 'any', label: 'All Users/Appointments' },
@@ -91,8 +91,6 @@ export class AppointmentsAdminComponent implements OnInit {
         category === 'Booked' && appointment.status === 'Booked' ||
         category === 'Available' && appointment.status === 'Available' ||
         category === 'Canceled' && appointment.status === 'Canceled' ||
-        category === 'Completed' && appointment.status === 'Completed' ||
-        category === 'Missed' && appointment.status === 'Missed' ||
         appointment.category === category;
       let searchMatch = true;
       if (search) {
