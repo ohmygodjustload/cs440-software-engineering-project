@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 
@@ -21,58 +21,6 @@ export class AccountsComponent implements OnInit {
   filteredAccounts: User[] = [];
   loading = false;
   error: string | null = null;
-  selectedAccount: User | null = null;
-  deactivating = false;
-  deactivationError = '';
-  successMessage = '';
-
-  openDeactivation(account: User, dialog: HTMLDialogElement): void {
-    this.selectedAccount = account;
-    this.deactivationError = '';
-    this.successMessage = '';
-    dialog.showModal();
-  }
-
-  confirmDeactivation(dialog: HTMLDialogElement): void {
-    const account = this.selectedAccount;
-
-    if (!account || this.deactivating) return;
-
-    this.deactivating = true;
-    this.deactivationError = '';
-
-    this.http.post<{ canceledCount: number }>(
-      `/api/admin/accounts/${encodeURIComponent(account.id)}/deactivate`, {}
-    ).subscribe({
-      next: result => {
-        account.isActive = false;
-        this.filterAccounts();
-
-        this.successMessage =
-          `${account.firstName} ${account.lastName} was deactivated. ` +
-          `${result.canceledCount} future booking(s) canceled.`;
-
-        this.deactivating = false;
-        dialog.close();
-        this.selectedAccount = null;
-      },
-      error: error => {
-        const body = error.error;
-
-        this.deactivationError =
-          typeof body === 'string'
-            ? body
-            : body?.message ||
-              'Deactivation could not be completed. Refresh accounts before retrying.';
-
-        this.deactivating = false;
-
-        // The server may have deactivated the account before a later
-        // cancellation failed. Reload its actual state.
-        this.loadAccounts();
-      }
-    });
-  }
 
   get categories(): readonly string[] {
     return ['Client', 'Service Provider', 'Admin'];

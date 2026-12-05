@@ -116,30 +116,6 @@ builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.Events = new JwtBearerEvents
-        {
-            OnTokenValidated = context =>
-            {
-                var userId = context.Principal?
-                    .FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?
-                    .Value;
-
-                var userStore = context.HttpContext.RequestServices
-                    .GetRequiredService<AppointmentScheduler.Api.Stores.IUserStore>();
-
-                var user = string.IsNullOrWhiteSpace(userId)
-                    ? null
-                    : userStore.GetById(userId);
-
-                if (user is null || !user.IsActive)
-                {
-                    context.Fail("This account is no longer active.");
-                }
-
-                return Task.CompletedTask;
-            }
-        };
-
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,

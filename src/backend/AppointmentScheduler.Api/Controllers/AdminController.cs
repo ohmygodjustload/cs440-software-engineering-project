@@ -24,6 +24,7 @@ public sealed class AdminController(
     {
         var normalized = search?.Trim();
         var result = users.GetAll()
+            .Where(user => user.IsActive)
             .Where(user => string.IsNullOrWhiteSpace(normalized) ||
                 $"{user.FirstName} {user.LastName} {user.Username} {user.Email} {user.Phone}"
                     .Contains(normalized, StringComparison.OrdinalIgnoreCase))
@@ -287,17 +288,9 @@ public sealed class AdminController(
                 .Select(ToActivityEntry)
                 .ToList();
 
-        var entries = storedNotifications.Count > 0
-            ? storedNotifications.Concat(
-                activity.GetAll(500).Where(entry =>
-                    entry.Action == "ACCOUNT_DEACTIVATED" ||
-                    entry.Action == "ACCOUNT_REACTIVATED"))
-            : activity.GetAll(500);
-
-        return Ok(entries
-            .OrderByDescending(entry => entry.Timestamp)
-            .Take(Math.Clamp(limit, 1, 500))
-            .ToList());
+        return Ok(storedNotifications.Count > 0
+            ? storedNotifications.Take(Math.Clamp(limit, 1, 500)).ToList()
+            : activity.GetAll(limit));
     }
 
     [HttpDelete("activity")]
