@@ -11,6 +11,7 @@ import { BookedSlotConflict } from '../../core/models/slot';
 import { ProviderHomeService } from '../../core/services/home-provider.service';
 import { SlotsService } from '../../core/services/slots.service';
 import { LoadingComponent } from '../../core/components/loading/loading.component';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-provider-home',
@@ -22,6 +23,7 @@ import { LoadingComponent } from '../../core/components/loading/loading.componen
 export class ProviderHomeComponent implements OnInit {
   private readonly service = inject(ProviderHomeService);
   private readonly slots = inject(SlotsService);
+  private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private request?: Subscription;
 
@@ -45,6 +47,17 @@ export class ProviderHomeComponent implements OnInit {
   originalEditStartLocal = '';
   pendingAction: { kind: 'update' | 'delete'; appointment: Appointment; startTime?: string } | null = null;
   pendingConflict: BookedSlotConflict | null = null;
+
+  get greeting(): string {
+    const hour = this.now.getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  get firstName(): string {
+    return this.auth.getCurrentUser()?.firstName?.trim() || '';
+  }
 
   get openSlots(): Appointment[] {
     const now = Date.now();

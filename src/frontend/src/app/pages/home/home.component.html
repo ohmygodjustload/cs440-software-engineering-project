@@ -8,7 +8,7 @@
 
 <div class="home-container">
   <header class="greeting">
-    <h1>{{ greeting }}</h1>
+    <h1>{{ greeting }}@if (firstName) {, {{ firstName }}}</h1>
     <p>{{ now | date:'EEEE, MMMM d, y' }}</p>
   </header>
 

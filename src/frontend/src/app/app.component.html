@@ -10,42 +10,58 @@
   <header
     class="app-header"
     [class.route-hidden]="!routeVisible"
+    [class.app-header--enhanced]="showsRoleSwitcher"
+    [class.app-header--client]="showsRoleSwitcher && activeEnhancedRole === 'client'"
+    [class.app-header--provider]="showsRoleSwitcher && activeEnhancedRole === 'provider'"
   >
-    <span class="app-brand">{{ title }}</span>
-
-  <nav class="app-nav" aria-label="Main">
-    <ul class="app-nav__list">
-      @for (link of navLinks; track link.path) {
-        <li>
-          <a
-            class="app-nav__link"
-            [routerLink]="link.path"
-            routerLinkActive="app-nav__link--active"
-            ariaCurrentWhenActive="page"
-            [routerLinkActiveOptions]="{ exact: true }"
-            [class.app-nav__link--unread]="
-              (link.label === 'Notifications' || link.label === 'Activity') &&
-              hasUnreadNotifications &&
-              link.path !== currentPath
-            "
-            >{{ link.label }}</a
-          >
-        </li>
+    <div class="app-header__identity">
+      <span class="app-brand">{{ title }}</span>
+      @if (showsRoleSwitcher) {
+        <app-role-switcher
+          [activeRole]="activeEnhancedRole"
+          (roleChange)="switchEnhancedRole($event)"
+        />
       }
-    </ul>
-  </nav>
-
-  @if (signedInUser) {
-    <div class="app-account" aria-label="Signed-in account">
-      <span class="app-account__initials" aria-hidden="true">{{ accountInitials }}</span>
-      <span class="app-account__name">{{ accountDisplayName }}</span>
-      <button class="app-account__signout" type="button" (click)="signOut()">Sign out</button>
     </div>
-  }
-</header>
+
+    <nav class="app-nav" aria-label="Main">
+      <ul class="app-nav__list">
+        @for (link of navLinks; track link.path) {
+          <li>
+            <a
+              class="app-nav__link"
+              [routerLink]="link.path"
+              routerLinkActive="app-nav__link--active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: true }"
+              [class.app-nav__link--unread]="
+                (link.label === 'Notifications' || link.label === 'Activity') &&
+                hasUnreadNotifications &&
+                link.path !== currentPath
+              "
+              >{{ link.label }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
+
+    @if (signedInUser) {
+      <div class="app-account" aria-label="Signed-in account">
+        <span class="app-account__initials" aria-hidden="true">{{ accountInitials }}</span>
+        <span class="app-account__name">{{ accountDisplayName }}</span>
+        <button class="app-account__signout" type="button" (click)="signOut()">Sign out</button>
+      </div>
+    }
+  </header>
 }
 
-<main class="app-main" [class.app-main--full-page]="usesFullPageLayout">
+<main
+  class="app-main"
+  [class.app-main--full-page]="usesFullPageLayout"
+  [class.app-main--client]="showsRoleSwitcher && activeEnhancedRole === 'client'"
+  [class.app-main--provider]="showsRoleSwitcher && activeEnhancedRole === 'provider'"
+>
   <!--
     Browsers with the View Transitions API cross-fade pages natively (withViewTransitions in
     app.config.ts). Elsewhere, .app-route and the header fade out before a navigation swaps the

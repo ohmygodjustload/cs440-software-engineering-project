@@ -4,7 +4,7 @@
   --appointments-soft: #e0dcd1;
 
   display: block;
-  background: var(--appointments-paper);
+  background: transparent;
   color: var(--appointments-ink);
 }
 

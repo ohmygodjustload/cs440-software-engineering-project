@@ -1,0 +1,71 @@
+:host {
+  display: inline-flex;
+}
+
+.role-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(0, 0, 0, .08);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.role-switcher__option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #71717a;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.role-switcher__option:hover {
+  color: #18181b;
+}
+
+.role-switcher__option:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.role-switcher__icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.role-switcher__option--client.role-switcher__option--active {
+  background: rgba(255, 255, 255, .95);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 0 0 1px rgba(37, 99, 235, .25);
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.role-switcher__option--provider.role-switcher__option--active {
+  background: rgba(255, 255, 255, .95);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 0 0 1px rgba(5, 150, 105, .25);
+  color: #047857;
+  font-weight: 600;
+}
+
+@media (max-width: 650px) {
+  .role-switcher__option {
+    min-height: 30px;
+    padding: 5px 8px;
+  }
+}

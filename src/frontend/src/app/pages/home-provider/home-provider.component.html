@@ -1,7 +1,7 @@
 <main class="dashboard">
   <header>
     <div>
-      <h1>Service provider home</h1>
+      <h1>{{ greeting }}@if (firstName) {, {{ firstName }}}</h1>
       <p>{{ now | date:'EEEE, MMMM d, y' }}</p>
       <p>Manage your schedule and upcoming bookings.</p>
     </div>

@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 
 import { Appointment } from '../../core/models/appointment';
 import { HomeService } from '../../core/services/home.service';
+import { AuthService } from '../../core/services/auth.service';
 import { LoadingComponent } from '../../core/components/loading/loading.component';
 
 @Component({
@@ -24,6 +25,7 @@ import { LoadingComponent } from '../../core/components/loading/loading.componen
 })
 export class HomeComponent implements OnInit {
   private readonly service = inject(HomeService);
+  private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
   now = new Date();
@@ -38,6 +40,10 @@ export class HomeComponent implements OnInit {
     if (hour < 12) return 'Good morning';
     if (hour < 18) return 'Good afternoon';
     return 'Good evening';
+  }
+
+  get firstName(): string {
+    return this.auth.getCurrentUser()?.firstName?.trim() || '';
   }
 
   get todayCount(): number {

@@ -12,6 +12,7 @@ import { of, throwError } from 'rxjs';
 
 import { Appointment } from '../../core/models/appointment';
 import { HomeService } from '../../core/services/home.service';
+import { AuthService } from '../../core/services/auth.service';
 import { HomeComponent } from './home.component';
 
 describe('HomeComponent', () => {
@@ -37,12 +38,22 @@ describe('HomeComponent', () => {
       imports: [HomeComponent],
       providers: [
         provideRouter([]),
-        { provide: HomeService, useValue: service }
+        { provide: HomeService, useValue: service },
+        {
+          provide: AuthService,
+          useValue: { getCurrentUser: () => ({ firstName: 'Jane', username: 'janedoe' }) }
+        }
       ]
     });
 
     component = TestBed.createComponent(HomeComponent).componentInstance;
     component.now = new Date(2026, 9, 14, 12);
+  });
+
+  it('personalizes the time-based greeting with the first name', () => {
+    component.now = new Date(2026, 9, 14, 9);
+    expect(component.greeting).toBe('Good morning');
+    expect(component.firstName).toBe('Jane');
   });
 
   it('counts scheduled starts using local day and Monday week boundaries', () => {

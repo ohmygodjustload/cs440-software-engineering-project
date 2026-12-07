@@ -118,6 +118,35 @@ describe('AppComponent', () => {
     ]);
   });
 
+  it('renders the role switcher only for an enhanced account', () => {
+    authService.getCurrentUser.and.returnValue({
+      id: 'enhanced-user',
+      firstName: 'Jamie',
+      lastName: 'Lee',
+      username: 'jamie',
+      isClient: true,
+      isServiceProvider: true,
+      isAdmin: false
+    });
+    localStorage.removeItem('baaam.enhanced.activeRole.enhanced-user');
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    const options = Array.from(
+      fixture.nativeElement.querySelectorAll('.role-switcher__option')
+    ) as HTMLButtonElement[];
+    const labels = Array.from(
+      fixture.nativeElement.querySelectorAll('.app-nav__link')
+    ).map((link) => (link as HTMLElement).textContent?.trim());
+
+    expect(options.map(option => option.textContent?.trim())).toEqual(['Client', 'Provider']);
+    expect(options[0].getAttribute('aria-pressed')).toBe('true');
+    expect(fixture.nativeElement.querySelector('.app-header--enhanced')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.app-header--client')).not.toBeNull();
+    expect(labels).toContain('Book appointment');
+    expect(labels).not.toContain('Create appointment');
+  });
+
   it('should render the router outlet used by the routed pages', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -554,7 +583,7 @@ describe('AppComponent with native view transitions', () => {
     expect(container.classList.contains('route-hidden')).toBeFalse();
   }));
 
-  it('offers both booking and creation links for the same enhanced account', () => {
+  it('scopes enhanced navigation to the selected role and persists role switches', () => {
     authService.getCurrentUser.and.returnValue({
       id: 'both',
       firstName: 'Jane',
@@ -564,12 +593,22 @@ describe('AppComponent with native view transitions', () => {
       isServiceProvider: true,
       isAdmin: false
     });
+    localStorage.removeItem('baaam.enhanced.activeRole.both');
     const component = TestBed.createComponent(AppComponent).componentInstance;
-    const paths = component.navLinks.map((link) => link.path);
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigateByUrl').and.resolveTo(true);
 
-    expect(paths).toContain('/enhanced-home');
-    expect(paths).toContain('/appointments');
-    expect(paths).toContain('/create-slots');
+    expect(component.navLinks.map((link) => link.path)).toContain('/book-appointment');
+    expect(component.navLinks.map((link) => link.path)).not.toContain('/create-slots');
+
+    component.switchEnhancedRole('provider');
+
+    const providerPaths = component.navLinks.map((link) => link.path);
+    expect(providerPaths).toContain('/home-provider');
+    expect(providerPaths).toContain('/create-slots');
+    expect(providerPaths).not.toContain('/book-appointment');
+    expect(localStorage.getItem('baaam.enhanced.activeRole.both')).toBe('provider');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/home-provider');
     expect(component.title).toBe('BAAAM / ENHANCED');
   });
 });

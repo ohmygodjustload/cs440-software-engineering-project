@@ -11,8 +11,7 @@
   max-width: 980px;
   margin: 24px auto;
   padding: 36px 48px;
-  border-radius: 28px;
-  background: #f7f5f1;
+  background: transparent;
 }
 
 h1 {
