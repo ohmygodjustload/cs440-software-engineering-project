@@ -103,7 +103,7 @@ export class AppointmentsComponent implements OnInit {
 
   enhancedAppointmentGroups(role: 'client' | 'provider') {
       const appointments = role === 'client'
-      ? this.appointments.filter(item => item.status === 'Booked' || item.status === 'Completed' || item.status === 'Canceled')
+      ? this.appointments.filter(item => item.status === 'Booked' || item.status === 'Canceled')
       : this.providerAppointments;
     const now = Date.now();
     const byStart = (a: Appointment, b: Appointment) =>
@@ -115,7 +115,7 @@ export class AppointmentsComponent implements OnInit {
     for (const appointment of appointments) {
       if (appointment.status === 'Canceled') {
         canceled.push(appointment);
-      } else if (appointment.status === 'Completed' || Date.parse(appointment.endDateTime) <= now) {
+      } else if (Date.parse(appointment.endDateTime) <= now) {
         completed.push(appointment);
       } else {
         upcoming.push(appointment);
@@ -209,7 +209,7 @@ export class AppointmentsComponent implements OnInit {
       .subscribe({
         next: (items) => {
           this.providerAppointments = items
-          .filter((item) => (item.status === 'Booked' || item.status === 'Completed' || item.status === 'Canceled') && !!item.userId).sort((a, b) => Date.parse(a.startDateTime) - Date.parse(b.startDateTime));
+          .filter((item) => (item.status === 'Booked') && !!item.userId).sort((a, b) => Date.parse(a.startDateTime) - Date.parse(b.startDateTime));
           this.providerLoading = false;
           this.providerOpenSlots = items.filter(
             item => item.status === 'Available' && !item.userId
@@ -222,7 +222,7 @@ export class AppointmentsComponent implements OnInit {
           this.providerAppointments = items
             .filter((item) => {
               if (!item.userId) return false;
-              if (item.status === 'Booked' || item.status === 'Completed') return true;
+              if (item.status === 'Booked') return true;
               if (item.status === 'Canceled') {
                 return !openSlotTimes.has(`${item.startDateTime}|${item.endDateTime}`);
               }

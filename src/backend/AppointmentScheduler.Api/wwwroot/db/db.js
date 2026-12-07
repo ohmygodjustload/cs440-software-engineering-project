@@ -8,7 +8,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
   "'": "&#39;"
 }[c]));
 const catName = (c) => typeof c === "number" ? ["Medical", "Beauty", "Fitness"][c] : c;
-const stName = (s) => typeof s === "number" ? ["Available", "Booked", "Completed", "Canceled", "Missed"][s] : s;
+const stName = (s) => typeof s === "number" ? ["Available", "Booked", "Canceled"][s] : s;
 
 async function loadHealth() {
   try {
