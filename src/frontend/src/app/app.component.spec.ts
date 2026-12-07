@@ -26,6 +26,7 @@ import { ToastService } from './core/services/toast.service';
 import { NotificationsService } from './core/services/notifications.service';
 import { AppComponent } from './app.component';
 import { AppNotification } from './core/models/notification';
+import { User } from './core/models/user';
 
 describe('AppComponent', () => {
   let authService: jasmine.SpyObj<AuthService>;
@@ -199,6 +200,23 @@ describe('AppComponent', () => {
       expect(helpLink?.textContent?.trim()).toBe('Help');
       expect(helpLink?.getAttribute('href')).toBe('/help');
     }
+  });
+
+  it('should mark the header as wide only for the longer enhanced menu', () => {
+    const header = (user: User) => {
+      authService.getCurrentUser.and.returnValue(user);
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('.app-header') as HTMLElement;
+    };
+    const base = { id: 'u', firstName: 'A', lastName: 'B', username: 'ab', isAdmin: false };
+
+    expect(header({ ...base, isClient: true, isServiceProvider: false }).classList)
+      .not.toContain('app-header--wide-nav');
+    expect(header({ ...base, isClient: false, isServiceProvider: true }).classList)
+      .not.toContain('app-header--wide-nav');
+    expect(header({ ...base, isClient: true, isServiceProvider: true }).classList)
+      .toContain('app-header--wide-nav');
   });
 
   it('should clear auth state when signing out', () => {

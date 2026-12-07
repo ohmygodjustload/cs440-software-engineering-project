@@ -1,52 +1,114 @@
 <!--
-  help.component.html — short per-role help for the /help route.
+  help.component.html — task-based help for the /help route.
 
-  Purpose: reachable from the header Help link. Keeps the button useful for the
-  demo without shipping the full manual in the app.
+  Purpose: reachable from the header Help link. Only the sections for the signed-in account type
+  are shown (see HelpComponent).
 -->
 
 <div class="help-page">
   <header class="help-intro">
     <h1>Help</h1>
-    <p>
-      A short overview of what each role can do in BAAAM. Use the header tabs to
-      open each feature.
-    </p>
+    <p>How to do the main tasks for your account. The full user manual is provided separately.</p>
   </header>
 
-  <section class="help-section" aria-labelledby="help-clients">
-    <h2 id="help-clients">Clients</h2>
-    <ul>
-      <li><strong>Home</strong> — find and book appointments by category (Medical, Beauty, Fitness).</li>
-      <li><strong>Appointments</strong> — view, change, or cancel your bookings.</li>
-      <li><strong>Calendar</strong> — see your schedule by day, week, or month.</li>
-      <li><strong>Notifications</strong> — read updates and set preferences under Settings.</li>
-      <li><strong>Statistics</strong> — review your booking summary.</li>
-      <li><strong>Settings</strong> — update your account and notification preferences.</li>
-    </ul>
-  </section>
+  @if (showClientHelp) {
+    <section class="help-section" aria-labelledby="help-client">
+      <h2 id="help-client">Booking appointments</h2>
 
-  <section class="help-section" aria-labelledby="help-providers">
-    <h2 id="help-providers">Service providers</h2>
-    <ul>
-      <li><strong>Home</strong> — manage your schedule and see who booked.</li>
-      <li><strong>Create appointment</strong> (or Create slots) — publish single or batch open slots.</li>
-      <li><strong>Appointments</strong> — edit or delete slots and review bookings.</li>
-      <li><strong>Calendar</strong> — see open slots and booked appointments.</li>
-      <li><strong>Statistics</strong> — review your provider summary.</li>
-      <li><strong>Settings</strong> — update your account details.</li>
-    </ul>
-  </section>
+      <h3>Book an appointment</h3>
+      <ol>
+        @if (isEnhanced) {
+          <li>Open the <strong>Book appointment</strong> tab.</li>
+        } @else {
+          <li>Open <strong>Appointments</strong> and select <strong>+ New appointment</strong>.</li>
+        }
+        <li>Filter by category (Medical, Beauty, Fitness) and choose a provider.</li>
+        <li>Choose a time, add an optional note, review the booking, and confirm.</li>
+      </ol>
 
-  <section class="help-section" aria-labelledby="help-admins">
-    <h2 id="help-admins">Administrators</h2>
-    <ul>
-      <li><strong>Requests</strong> — approve provider applications, or reject them with a reason.</li>
-      <li><strong>Accounts</strong> — search and edit user accounts.</li>
-      <li><strong>Appointments</strong> — search and edit appointments across the system.</li>
-      <li><strong>Activity</strong> — review the activity log.</li>
-    </ul>
-  </section>
+      <h3>Change or cancel a booking</h3>
+      <ol>
+        <li>Open <strong>Appointments</strong> and find the booking.</li>
+        <li>Select <strong>Edit note</strong> to change your note, or <strong>Cancel appointment</strong> and confirm.</li>
+      </ol>
 
-  <p class="help-manual">The full user manual is provided separately.</p>
+      <h3>Stay on top of your schedule</h3>
+      <ul>
+        <li><strong>Calendar</strong> shows your appointments by day, week, or month.</li>
+        <li><strong>Notifications</strong> lists recent updates. Turn on browser notifications and set reminders there.</li>
+        <li><strong>Statistics</strong> summarizes your appointments.</li>
+        @if (!isEnhanced) {
+          <li><strong>Settings</strong> updates your profile and password. Under <strong>Account type</strong> you can also request to offer services.</li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (showProviderHelp) {
+    <section class="help-section" aria-labelledby="help-provider">
+      <h2 id="help-provider">Offering services</h2>
+
+      <h3>Publish open slots</h3>
+      <ol>
+        @if (isEnhanced) {
+          <li>Open the <strong>Create appointment</strong> tab.</li>
+        } @else {
+          <li>On <strong>Home</strong>, select <strong>+ Create slots</strong> (or <strong>+ Add appointment slot</strong> on Appointments).</li>
+        }
+        <li>Fill in the service details, date, time, and location, then save.</li>
+        <li>Clients can now book the slot.</li>
+      </ol>
+
+      <h3>Manage slots and bookings</h3>
+      <ol>
+        <li>Open <strong>Appointments</strong> and select <strong>View details</strong> to see who booked.</li>
+        <li>Select <strong>Edit</strong> to change a slot, or <strong>Cancel slot</strong> / <strong>Cancel booking</strong> and confirm.</li>
+      </ol>
+
+      <h3>Track your work</h3>
+      <ul>
+        <li><strong>Calendar</strong> shows your open slots and booked appointments.</li>
+        <li><strong>Notifications</strong> lists updates about your appointments.</li>
+        @if (isEnhanced) {
+          <li><strong>Statistics</strong> has a <strong>View</strong> menu to switch between your client and provider numbers.</li>
+        } @else {
+          <li><strong>Statistics</strong> summarizes your bookings.</li>
+          <li><strong>Settings</strong> updates your profile. Under <strong>Account type</strong> you can also enable client booking.</li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (isEnhanced) {
+    <section class="help-section" aria-labelledby="help-settings">
+      <h2 id="help-settings">Your account</h2>
+      <ul>
+        <li><strong>Settings</strong> updates your profile, password, and preferences.</li>
+      </ul>
+    </section>
+  }
+
+  @if (isAdmin) {
+    <section class="help-section" aria-labelledby="help-admin">
+      <h2 id="help-admin">Administering BAAAM</h2>
+
+      <h3>Review provider requests</h3>
+      <ol>
+        <li>Open <strong>Requests</strong> (or <strong>Needs your review</strong> on Home) and open a request.</li>
+        <li>Approve it, or reject it with a reason. Rejected providers can apply again.</li>
+      </ol>
+
+      <h3>Manage accounts and appointments</h3>
+      <ul>
+        <li><strong>Accounts</strong>: search for a user, then select <strong>Edit</strong>.</li>
+        <li><strong>Appointments</strong>: search by client, provider, or name, filter by date or status, then select <strong>Edit</strong>.</li>
+      </ul>
+
+      <h3>Monitor the system</h3>
+      <ul>
+        <li><strong>Activity</strong> lists recent activity across the system.</li>
+        <li><strong>Report</strong> generates appointment and account reports for a period.</li>
+      </ul>
+    </section>
+  }
 </div>

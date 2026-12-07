@@ -9,6 +9,7 @@
 @if (!usesFullPageLayout) {
   <header
     class="app-header"
+    [class.app-header--wide-nav]="hasWideNav"
     [class.route-hidden]="!routeVisible"
   >
     <span class="app-brand">{{ title }}</span>

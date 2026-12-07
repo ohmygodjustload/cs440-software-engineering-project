@@ -229,6 +229,12 @@ export class AppComponent {
     return CLIENT_NAV;
   }
 
+  /** Menus longer than the standard six tabs (enhanced accounts) need the header to stack sooner
+   *  so the nav never runs into the account chip; see .app-header--wide-nav. */
+  get hasWideNav(): boolean {
+    return this.navLinks.length > 6;
+  }
+
   get usesFullPageLayout(): boolean {
     return ['/login', '/signup', '/signup/user', '/signup/provider'].includes(
       this.router.url.split(/[?#]/)[0]
