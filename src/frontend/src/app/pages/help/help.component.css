@@ -10,46 +10,15 @@
   padding: 24px 24px 80px;
 }
 
-.help-intro h1 {
+h1 {
   margin: 0;
   font-size: 32px;
   font-weight: 500;
   letter-spacing: -0.6px;
 }
 
-.help-intro p {
-  margin: 12px 0 28px;
+p {
+  margin: 12px 0 0;
   font-size: 15px;
   line-height: 1.5;
-}
-
-.help-section {
-  margin-bottom: 24px;
-  padding: 20px 22px;
-  border: 1px solid #dedbd2;
-  border-radius: 16px;
-  background: #faf9f6;
-}
-
-.help-section h2 {
-  margin: 0 0 4px;
-  font-size: 20px;
-  font-weight: 500;
-}
-
-.help-section h3 {
-  margin: 18px 0 8px;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.help-section ol,
-.help-section ul {
-  margin: 0;
-  padding-left: 1.3rem;
-  line-height: 1.55;
-}
-
-.help-section li + li {
-  margin-top: 6px;
 }
