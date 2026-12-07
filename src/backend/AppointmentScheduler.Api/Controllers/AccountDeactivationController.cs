@@ -20,7 +20,6 @@ namespace AppointmentScheduler.Api.Controllers;
 public sealed class AccountDeactivationController(
     IUserStore users,
     IAppointmentStore appointments,
-    IActivityStore activity,
     IAppointmentAuditStore audit,
     INotificationService notifications,
     INotificationStore notificationStore,

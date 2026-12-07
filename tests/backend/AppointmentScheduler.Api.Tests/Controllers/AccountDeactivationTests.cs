@@ -62,7 +62,6 @@ public class AccountDeactivationTests
             Controller = new AccountDeactivationController(
                 Users,
                 Appointments,
-                activity,
                 Audit,
                 new NotificationService(Notifications, Users, activity),
                 Notifications,
