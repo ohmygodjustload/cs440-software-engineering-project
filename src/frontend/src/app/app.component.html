@@ -9,7 +9,6 @@
 @if (!usesFullPageLayout) {
   <header
     class="app-header"
-    [class.app-header--wide-nav]="hasWideNav"
     [class.route-hidden]="!routeVisible"
   >
     <span class="app-brand">{{ title }}</span>
@@ -40,13 +39,6 @@
     <div class="app-account" aria-label="Signed-in account">
       <span class="app-account__initials" aria-hidden="true">{{ accountInitials }}</span>
       <span class="app-account__name">{{ accountDisplayName }}</span>
-      <a
-        class="app-account__help"
-        routerLink="/help"
-        routerLinkActive="app-account__help--active"
-        ariaCurrentWhenActive="page"
-        >Help</a
-      >
       <button class="app-account__signout" type="button" (click)="signOut()">Sign out</button>
     </div>
   }
@@ -63,6 +55,18 @@
     <router-outlet />
   </div>
 </main>
+
+@if (signedInUser && !usesFullPageLayout) {
+  <a
+    class="app-help"
+    routerLink="/help"
+    routerLinkActive="app-help--active"
+    ariaCurrentWhenActive="page"
+    aria-label="Help"
+    title="Help"
+    ><span aria-hidden="true">?</span></a
+  >
+}
 
 <!-- Global top-right notification popups (login greeting, missed items, appointment + setting confirmations). -->
 <app-notification-popup />

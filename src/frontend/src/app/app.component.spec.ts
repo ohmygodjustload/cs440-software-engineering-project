@@ -2,7 +2,7 @@
  * app.component.spec.ts — unit tests for AppComponent, the application shell.
  *
  * Purpose: guards the parts of the shell the rest of the team depends on — the application name in
- * the top bar, one navigation link per destination (in order), the Help link in the account chip,
+ * the top bar, one navigation link per destination (in order), the floating Help button,
  * the router outlet that pages are rendered into, the unread-notification emphasis on the
  * Notifications/Activity tab, the route fade behavior, and the enhanced-account navigation.
  * Adding a destination to the menu means updating this test as well.
@@ -156,8 +156,8 @@ describe('AppComponent', () => {
     expect(account?.textContent).toContain('Sign out');
   });
 
-  it('should render a Help link to /help for client, provider, and admin users', () => {
-    const roles = [
+  it('should render the floating Help button to /help for client, provider, and admin users', () => {
+    const roles: User[] = [
       {
         id: 'client-id',
         firstName: 'Jane',
@@ -192,31 +192,23 @@ describe('AppComponent', () => {
       const fixture = TestBed.createComponent(AppComponent);
       fixture.detectChanges();
 
-      const helpLink = fixture.nativeElement.querySelector(
-        '.app-account__help'
+      const helpButton = fixture.nativeElement.querySelector(
+        '.app-help'
       ) as HTMLAnchorElement | null;
 
-      expect(helpLink).withContext(`${user.username} Help link`).not.toBeNull();
-      expect(helpLink?.textContent?.trim()).toBe('Help');
-      expect(helpLink?.getAttribute('href')).toBe('/help');
+      expect(helpButton).withContext(`${user.username} Help button`).not.toBeNull();
+      expect(helpButton?.getAttribute('aria-label')).toBe('Help');
+      expect(helpButton?.textContent?.trim()).toBe('?');
+      expect(helpButton?.getAttribute('href')).toBe('/help');
+      expect(fixture.nativeElement.querySelector('.app-header .app-help')).toBeNull();
     }
   });
 
-  it('should mark the header as wide only for the longer enhanced menu', () => {
-    const header = (user: User) => {
-      authService.getCurrentUser.and.returnValue(user);
-      const fixture = TestBed.createComponent(AppComponent);
-      fixture.detectChanges();
-      return fixture.nativeElement.querySelector('.app-header') as HTMLElement;
-    };
-    const base = { id: 'u', firstName: 'A', lastName: 'B', username: 'ab', isAdmin: false };
+  it('should not render the Help button when signed out', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
 
-    expect(header({ ...base, isClient: true, isServiceProvider: false }).classList)
-      .not.toContain('app-header--wide-nav');
-    expect(header({ ...base, isClient: false, isServiceProvider: true }).classList)
-      .not.toContain('app-header--wide-nav');
-    expect(header({ ...base, isClient: true, isServiceProvider: true }).classList)
-      .toContain('app-header--wide-nav');
+    expect(fixture.nativeElement.querySelector('.app-help')).toBeNull();
   });
 
   it('should clear auth state when signing out', () => {
