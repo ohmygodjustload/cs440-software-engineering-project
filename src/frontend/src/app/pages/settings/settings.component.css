@@ -1,7 +1,7 @@
 /* Settings: left vertical nav (flat) + flat content sections. */
-.settings-page { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; color: #344b48 }
-.settings-head h1 { margin: 0; font-size: 32px; font-weight: 500; }
-.settings-head p { margin: 10px 0 0; font-size: 14px; color: #526460; }
+.settings-page { max-width: var(--page-shell-max); margin: 0 auto; padding: var(--page-shell-padding); color: var(--page-ink); }
+.settings-head h1 { margin: 0; font-size: var(--page-title-size); font-weight: var(--page-title-weight); letter-spacing: var(--page-title-tracking); }
+.settings-head p { margin: 10px 0 0; font-size: var(--page-lede-size); color: #526460; }
 .settings-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 40px; margin-top: 28px; align-items: start; }
 .settings-side { display: flex; flex-direction: column; gap: 2px; border-left: 3px solid #dedbd2; padding: 4px 0 4px 12px; }
 .settings-side__item {

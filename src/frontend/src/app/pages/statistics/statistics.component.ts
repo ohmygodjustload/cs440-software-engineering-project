@@ -5,6 +5,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 
 import { Appointment } from '../../core/models/appointment';
+import { isEnhancedUser } from '../../core/routing/home-route';
+import { readEnhancedRole } from '../../core/routing/enhanced-role';
+import { AuthService } from '../../core/services/auth.service';
 import { StatisticsRole, StatisticsService } from '../../core/services/statistics.service';
 
 interface ChartCount {
@@ -21,6 +24,7 @@ interface ChartCount {
 })
 export class StatisticsComponent implements OnInit {
   private readonly service = inject(StatisticsService);
+  private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
   roles: StatisticsRole[] = [];
@@ -109,8 +113,18 @@ export class StatisticsComponent implements OnInit {
 
   ngOnInit(): void {
     this.roles = this.service.availableRoles();
-    this.role = this.roles[0] ?? 'client';
+    this.role = this.resolveRole();
     this.load();
+  }
+
+  /** Enhanced accounts follow the header role switcher instead of a page-local View control. */
+  private resolveRole(): StatisticsRole {
+    const user = this.auth.getCurrentUser();
+    if (user && isEnhancedUser(user)) {
+      const active = readEnhancedRole(user);
+      if (this.roles.includes(active)) return active;
+    }
+    return this.roles[0] ?? 'client';
   }
 
   load(): void {

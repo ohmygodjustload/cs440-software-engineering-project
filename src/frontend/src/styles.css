@@ -18,6 +18,15 @@
   --color-border: #d9e2ec;
   --radius: 8px;
   --display: block;
+
+  /* Shared chrome for signed-in client/provider pages */
+  --page-ink: #344945;
+  --page-title-size: 32px;
+  --page-title-weight: 500;
+  --page-title-tracking: -0.6px;
+  --page-lede-size: 14px;
+  --page-shell-max: 980px;
+  --page-shell-padding: 28px 24px 80px;
 }
 
 * {

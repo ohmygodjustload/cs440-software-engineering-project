@@ -87,7 +87,6 @@ const ENHANCED_CLIENT_NAV: readonly NavLink[] = [
   { label: 'Home', path: '/home' },
   { label: 'Calendar', path: '/calendar' },
   { label: 'Appointments', path: '/appointments' },
-  { label: 'Book appointment', path: '/book-appointment' },
   { label: 'Notifications', path: '/notifications' },
   { label: 'Statistics', path: '/statistics' },
   { label: 'Settings', path: '/settings' }
@@ -96,7 +95,6 @@ const ENHANCED_PROVIDER_NAV: readonly NavLink[] = [
   { label: 'Home', path: '/home-provider' },
   { label: 'Calendar', path: '/calendar' },
   { label: 'Appointments', path: '/appointments' },
-  { label: 'Create appointment', path: '/create-slots' },
   { label: 'Notifications', path: '/notifications' },
   { label: 'Statistics', path: '/statistics' },
   { label: 'Settings', path: '/settings' }

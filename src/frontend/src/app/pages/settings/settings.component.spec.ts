@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 
 import { User } from '../../core/models/user';
+import { NotificationsService } from '../../core/services/notifications.service';
 import { UserSettingsPatch, UserSettingsService } from '../../core/services/user-settings.service';
 import { SettingsComponent } from './settings.component';
 
@@ -20,7 +21,25 @@ const demoUser: User = {
 function configure(serviceStub: Partial<UserSettingsService>): ComponentFixture<SettingsComponent> {
   TestBed.configureTestingModule({
     imports: [SettingsComponent],
-    providers: [{ provide: UserSettingsService, useValue: serviceStub }]
+    providers: [
+      { provide: UserSettingsService, useValue: serviceStub },
+      {
+        provide: NotificationsService,
+        useValue: {
+          getPreferences: () => of({
+            inBrowserEnabled: true,
+            reminderDayBeforeEnabled: true,
+            reminderHourBeforeEnabled: true
+          }),
+          updatePreferences: (_id: string, patch: object) => of({
+            inBrowserEnabled: true,
+            reminderDayBeforeEnabled: true,
+            reminderHourBeforeEnabled: true,
+            ...patch
+          })
+        }
+      }
+    ]
   });
   TestBed.compileComponents();
   const fixture = TestBed.createComponent(SettingsComponent);
@@ -147,7 +166,7 @@ describe('SettingsComponent', () => {
     const tabs = Array.from(root.querySelectorAll('[role="tab"]')).map((t) =>
       (t as HTMLElement).textContent?.trim()
     );
-    expect(tabs).toEqual(['Profile', 'Account type', 'Login & security', 'Preferences', 'Privacy']);
+    expect(tabs).toEqual(['Profile', 'Account type', 'Login & security', 'Preferences', 'Notifications', 'Privacy']);
 
     // Profile panel is visible initially with the identity form.
     expect(root.querySelector('label[for="settings-fullname"]')).not.toBeNull();
@@ -161,11 +180,18 @@ describe('SettingsComponent', () => {
     expect(root.textContent).toContain('No password or verification changes are available');
     expect(root.querySelector('input[type="password"]')).toBeNull();
 
-    // Preferences panel holds the calendar + notification controls.
+    // Preferences holds calendar defaults; Notifications holds delivery + categories.
     component.selectTab('preferences');
     fixture.detectChanges();
     expect(root.querySelector('#settings-panel-preferences')).not.toBeNull();
     expect(root.querySelector('label[for="settings-calendar-view"]')).not.toBeNull();
+    expect(root.querySelector('app-notification-delivery')).toBeNull();
+
+    component.selectTab('notifications');
+    fixture.detectChanges();
+    expect(root.querySelector('#settings-panel-notifications')).not.toBeNull();
+    expect(root.querySelector('app-notification-delivery')).not.toBeNull();
+    expect(root.textContent).toContain('Category notifications');
     expect(root.querySelectorAll('.notify-option').length).toBe(3);
 
     // Privacy panel explains data handling with no security-boundary claim.
@@ -185,7 +211,7 @@ describe('SettingsComponent', () => {
     const fixture = configure({ getCurrentUser: () => of(demoUser) });
     const root = fixture.nativeElement as HTMLElement;
     const items = Array.from(root.querySelectorAll('.settings-side__item'));
-    expect(items.length).toBe(5);
+    expect(items.length).toBe(6);
     expect(root.querySelector('.settings-section')).not.toBeNull();
   });
 

@@ -14,6 +14,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Subject, catchError, forkJoin, of, switchMap, tap} from 'rxjs';
 import {CalendarItem} from '../../core/models/calendar-item';
 import {CALENDAR_VIEWS} from '../../core/models/user-settings';
+import {isEnhancedUser} from '../../core/routing/home-route';
 import {AuthService} from '../../core/services/auth.service';
 import {CalendarService} from '../../core/services/calendar.service';
 import {CalendarViewId, CalendarViewService, DEFAULT_CALENDAR_VIEW} from '../../core/services/calendar-view.service';
@@ -106,6 +107,14 @@ export class CalendarComponent implements OnInit {
 
   get nextLabel(): string {
     return this.view === 'day' ? 'Next day' : this.view === 'week' ? 'Next week' : 'Next month';
+  }
+
+  /** Shared calendar note for enhanced accounts; simple lede for single-role users. */
+  get pageLede(): string {
+    if (isEnhancedUser(this.authService.getCurrentUser())) {
+      return 'Client bookings and provider appointments share this calendar — the same view in either role.';
+    }
+    return 'Plan around appointments and upcoming events.';
   }
 
   ngOnInit(): void {

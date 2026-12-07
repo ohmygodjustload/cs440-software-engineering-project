@@ -10,6 +10,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { Appointment } from '../../core/models/appointment';
+import { AuthService } from '../../core/services/auth.service';
 import { StatisticsService } from '../../core/services/statistics.service';
 import { StatisticsComponent } from './statistics.component';
 
@@ -24,10 +25,13 @@ describe('StatisticsComponent', () => {
       startDateTime: start.toISOString(), endDateTime: new Date(+start + 3600000).toISOString(),
       userId: 'client-1', providerId: 'provider-1' };
   }
-  function create() {
+  function create(user: Record<string, unknown> | null = null) {
     TestBed.configureTestingModule({
       imports: [StatisticsComponent],
-      providers: [{ provide: StatisticsService, useValue: service }]
+      providers: [
+        { provide: StatisticsService, useValue: service },
+        { provide: AuthService, useValue: { getCurrentUser: () => user } }
+      ]
     });
     const fixture = TestBed.createComponent(StatisticsComponent);
     fixture.detectChanges();
@@ -110,14 +114,40 @@ describe('StatisticsComponent', () => {
     expect(service.loadAppointments).toHaveBeenCalledWith('provider');
     expect(fixture.nativeElement.textContent).toContain('Appointments clients have booked with you.');
   });
-  it ('lets enhanced accounts switch to their client statistics', () => {
+  it('scopes enhanced statistics to the header role switcher', () => {
+    localStorage.setItem('baaam.enhanced.activeRole.enhanced-1', 'client');
     service.availableRoles.and.returnValue(['provider', 'client']);
-    const fixture = create();
-    expect(fixture.nativeElement.querySelector('#statistics-role')).not.toBeNull();
-    fixture.componentInstance.role = 'client';
-    fixture.componentInstance.load();
-    fixture.detectChanges();
+    const fixture = create({
+      id: 'enhanced-1',
+      firstName: 'Jamie',
+      lastName: 'Lee',
+      username: 'jamie',
+      isClient: true,
+      isServiceProvider: true,
+      isAdmin: false,
+      isActive: true
+    });
+    expect(fixture.nativeElement.querySelector('#statistics-role')).toBeNull();
+    expect(fixture.componentInstance.role).toBe('client');
     expect(service.loadAppointments).toHaveBeenCalledWith('client');
     expect(fixture.nativeElement.textContent).toContain('Appointments you have booked with service providers.');
+  });
+
+  it('scopes enhanced statistics to provider when that role is active', () => {
+    localStorage.setItem('baaam.enhanced.activeRole.enhanced-1', 'provider');
+    service.availableRoles.and.returnValue(['provider', 'client']);
+    const fixture = create({
+      id: 'enhanced-1',
+      firstName: 'Jamie',
+      lastName: 'Lee',
+      username: 'jamie',
+      isClient: true,
+      isServiceProvider: true,
+      isAdmin: false,
+      isActive: true
+    });
+    expect(fixture.componentInstance.role).toBe('provider');
+    expect(service.loadAppointments).toHaveBeenCalledWith('provider');
+    expect(fixture.nativeElement.textContent).toContain('Appointments clients have booked with you.');
   });
 });

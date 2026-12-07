@@ -5,29 +5,34 @@
 }
 
 .appointments-page {
-  max-width: 1120px;
+  max-width: var(--page-shell-max);
   margin: 0 auto;
-  padding: 52px 24px 64px
+  padding: var(--page-shell-padding);
 }
 
 .app-breadcrumb {
-  margin-bottom: 26px
+  margin-bottom: 18px;
 }
 
 h1, h2, h3 {
   margin: 0;
-  color: #344b48;
-  font-weight: 500
+  color: var(--page-ink);
+  font-weight: var(--page-title-weight);
+}
+
+h1 {
+  font-size: var(--page-title-size);
+  letter-spacing: var(--page-title-tracking);
 }
 
 .page-header {
-  margin-bottom: 28px
+  margin-bottom: 28px;
 }
 
   .page-header p {
-    margin: 9px 0 0;
+    margin: 10px 0 0;
     color: #60736f;
-    font-size: 14px
+    font-size: var(--page-lede-size);
   }
 
 .booking-flow {
@@ -349,7 +354,7 @@ textarea {
 
 @media (max-width:860px) {
   .appointments-page {
-    padding-top: 36px
+    padding: 20px 16px 56px;
   }
 }
 

@@ -5,9 +5,9 @@
 }
 
 .statistics-page {
-  max-width: 980px;
+  max-width: var(--page-shell-max);
   margin: 0 auto;
-  padding: 12px 24px 80px;
+  padding: var(--page-shell-padding);
 }
 
 header {
@@ -19,14 +19,14 @@ header {
 
 h1 {
   margin: 0;
-  font-size: 32px;
-  font-weight: 500;
-  letter-spacing: -0.6px;
+  font-size: var(--page-title-size);
+  font-weight: var(--page-title-weight);
+  letter-spacing: var(--page-title-tracking);
 }
 
 header p {
-  margin: 18px 0 24px;
-  font-size: 14px;
+  margin: 10px 0 24px;
+  font-size: var(--page-lede-size);
 }
 
 .controls {

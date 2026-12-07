@@ -57,6 +57,25 @@ describe('CalendarComponent', () => {
     }).compileComponents();
   });
 
+  it('explains the shared calendar for enhanced accounts', () => {
+    authService.getCurrentUser.and.returnValue({
+      id: 'enhanced-1',
+      firstName: 'Jamie',
+      lastName: 'Lee',
+      username: 'jamie',
+      isClient: true,
+      isServiceProvider: true,
+      isAdmin: false,
+      isActive: true
+    });
+    const fixture = TestBed.createComponent(CalendarComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Client bookings and provider appointments share this calendar'
+    );
+  });
+
   it('renders September 2026 as five Sunday-first weeks', () => {
     const fixture = TestBed.createComponent(CalendarComponent);
 

@@ -143,7 +143,8 @@ describe('AppComponent', () => {
     expect(options[0].getAttribute('aria-pressed')).toBe('true');
     expect(fixture.nativeElement.querySelector('.app-header--enhanced')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.app-header--client')).not.toBeNull();
-    expect(labels).toContain('Book appointment');
+    expect(labels).toContain('Appointments');
+    expect(labels).not.toContain('Book appointment');
     expect(labels).not.toContain('Create appointment');
   });
 
@@ -598,14 +599,16 @@ describe('AppComponent with native view transitions', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigateByUrl').and.resolveTo(true);
 
-    expect(component.navLinks.map((link) => link.path)).toContain('/book-appointment');
+    expect(component.navLinks.map((link) => link.path)).toContain('/appointments');
+    expect(component.navLinks.map((link) => link.path)).not.toContain('/book-appointment');
     expect(component.navLinks.map((link) => link.path)).not.toContain('/create-slots');
 
     component.switchEnhancedRole('provider');
 
     const providerPaths = component.navLinks.map((link) => link.path);
     expect(providerPaths).toContain('/home-provider');
-    expect(providerPaths).toContain('/create-slots');
+    expect(providerPaths).toContain('/appointments');
+    expect(providerPaths).not.toContain('/create-slots');
     expect(providerPaths).not.toContain('/book-appointment');
     expect(localStorage.getItem('baaam.enhanced.activeRole.both')).toBe('provider');
     expect(router.navigateByUrl).toHaveBeenCalledWith('/home-provider');

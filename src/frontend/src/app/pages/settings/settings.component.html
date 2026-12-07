@@ -122,7 +122,7 @@
       <div role="tabpanel" id="settings-panel-preferences" aria-labelledby="settings-tab-preferences" tabindex="0">
       <section class="settings-section" aria-labelledby="prefs-heading">
         <h2 id="prefs-heading">Preferences</h2>
-        <p class="section-lede">Calendar and notification choices. The default calendar view is saved to this device and applied by the Calendar page; notification checkboxes control which category notifications you receive when appointments are created, booked, or cancelled.</p>
+        <p class="section-lede">Calendar defaults for this device.</p>
         <div class="field field--narrow">
           <label for="settings-calendar-view">Default calendar view</label>
           <select id="settings-calendar-view" formControlName="defaultCalendarView">
@@ -132,8 +132,17 @@
           </select>
           <p class="field-hint">Applied the next time the Calendar tab opens. Saved in this browser for your account only.</p>
         </div>
+      </section>
+      </div>
+      }
+
+      @if (activeTabId === 'notifications') {
+      <div role="tabpanel" id="settings-panel-notifications" aria-labelledby="settings-tab-notifications" tabindex="0">
+      <section class="settings-section" aria-labelledby="notifications-heading">
+        <h2 id="notifications-heading">Notifications</h2>
+        <p class="section-lede">Choose which categories notify you, and how confirmations and reminders are delivered. Category choices use Save changes; delivery toggles save immediately.</p>
         <fieldset class="notify-group">
-          <legend>Notification settings</legend>
+          <legend>Category notifications</legend>
           <label class="notify-option">
             <input type="checkbox" formControlName="notifyMedical" /> Medical
           </label>
@@ -145,6 +154,7 @@
           </label>
           <p class="field-hint">Controls whether you receive notifications for appointments in each category.</p>
         </fieldset>
+        <app-notification-delivery></app-notification-delivery>
       </section>
       </div>
       }

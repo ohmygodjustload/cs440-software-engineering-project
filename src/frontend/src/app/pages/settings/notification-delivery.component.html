@@ -1,0 +1,75 @@
+<section class="delivery" aria-labelledby="delivery-heading">
+  <h2 id="delivery-heading">Delivery preferences</h2>
+  <p class="delivery-lede">
+    Choose how appointment confirmations and reminders reach you. Changes save immediately.
+  </p>
+
+  @if (prefsState === 'loading') {
+    <app-loading class="delivery-status" label="Loading preferences…"></app-loading>
+  } @else if (prefsState === 'error') {
+    <div class="delivery-alert" role="alert">
+      <p>{{ prefsError }}</p>
+      <button type="button" class="delivery-retry" (click)="retry()">Try again</button>
+    </div>
+  } @else if (preferences) {
+    <div class="delivery-panel" aria-labelledby="inbrowser-heading">
+      <div class="delivery-panel__text">
+        <h3 id="inbrowser-heading">In-browser notifications</h3>
+        <p>Create, edit, and cancellation confirmations</p>
+      </div>
+      <button
+        type="button"
+        id="settings-inbrowser"
+        class="delivery-switch"
+        role="switch"
+        [attr.aria-checked]="preferences.inBrowserEnabled"
+        [attr.aria-busy]="isSaving('inBrowserEnabled')"
+        [disabled]="isToggleBusy('inBrowserEnabled')"
+        aria-labelledby="inbrowser-heading"
+        (click)="onToggle('inBrowserEnabled', !preferences.inBrowserEnabled)"
+      >
+        <span class="delivery-switch__track" aria-hidden="true">
+          <span class="delivery-switch__thumb"></span>
+        </span>
+        <span class="delivery-switch__label">{{
+          isSaving('inBrowserEnabled') ? 'Saving…' : stateLabel(preferences.inBrowserEnabled)
+        }}</span>
+      </button>
+    </div>
+
+    <h3 class="delivery-subheading" id="schedule-heading">Reminder schedule</h3>
+    <ul class="delivery-schedule" aria-labelledby="schedule-heading">
+      @for (row of reminderRows; track row.key) {
+        <li class="delivery-schedule__row">
+          <span class="delivery-schedule__timing" [id]="row.labelId">{{ row.timing }}</span>
+          <span class="delivery-schedule__status">{{ statusLabel(preferences[row.key]) }}</span>
+          <span class="delivery-schedule__recipient">{{ recipientSummary }}</span>
+          <span class="delivery-schedule__control">
+            <button
+              type="button"
+              [id]="row.controlId"
+              class="delivery-switch"
+              role="switch"
+              [attr.aria-checked]="preferences[row.key]"
+              [attr.aria-busy]="isSaving(row.key)"
+              [disabled]="isToggleBusy(row.key)"
+              [attr.aria-labelledby]="row.labelId"
+              (click)="onToggle(row.key, !preferences[row.key])"
+            >
+              <span class="delivery-switch__track" aria-hidden="true">
+                <span class="delivery-switch__thumb"></span>
+              </span>
+              <span class="delivery-switch__label">{{
+                isSaving(row.key) ? 'Saving…' : stateLabel(preferences[row.key])
+              }}</span>
+            </button>
+          </span>
+        </li>
+      }
+    </ul>
+
+    @if (saveError) {
+      <p class="delivery-field-error" role="alert">{{ saveError }}</p>
+    }
+  }
+</section>
