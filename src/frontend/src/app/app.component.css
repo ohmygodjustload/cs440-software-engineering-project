@@ -62,12 +62,16 @@
 
 .app-header--client {
   border-top-color: #2563eb;
-  background: rgba(239, 246, 255, .55);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .app-header--provider {
   border-top-color: #059669;
-  background: rgba(236, 253, 245, .55);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* BAAAM text */
@@ -268,18 +272,24 @@
   transition: background 220ms ease;
 }
 
-.app-main--client {
-  background:
-    radial-gradient(1200px 480px at 12% -10%, rgba(191, 219, 254, .55), transparent 60%),
-    radial-gradient(900px 420px at 88% 0%, rgba(219, 234, 254, .42), transparent 55%),
-    linear-gradient(180deg, #f8fafc 0%, #f7f5f1 100%);
+.app-main--client,
+.app-main--provider {
+  background: transparent;
 }
 
-.app-main--provider {
+/* One continuous wash behind header + page — removes the hairline under the nav. */
+:host.app-shell--client {
   background:
-    radial-gradient(1200px 480px at 12% -10%, rgba(167, 243, 208, .45), transparent 60%),
-    radial-gradient(900px 420px at 88% 0%, rgba(209, 250, 229, .38), transparent 55%),
-    linear-gradient(180deg, #f8fafc 0%, #f7f5f1 100%);
+    radial-gradient(ellipse 110% 55% at 0% 0%, rgba(191, 219, 254, .34) 0%, rgba(248, 250, 252, 0) 70%),
+    radial-gradient(ellipse 90% 45% at 100% 0%, rgba(219, 234, 254, .22) 0%, rgba(248, 250, 252, 0) 65%),
+    linear-gradient(180deg, #eef5ff 0%, #f7f5f1 38%);
+}
+
+:host.app-shell--provider {
+  background:
+    radial-gradient(ellipse 110% 55% at 0% 0%, rgba(167, 243, 208, .3) 0%, rgba(248, 250, 252, 0) 70%),
+    radial-gradient(ellipse 90% 45% at 100% 0%, rgba(209, 250, 229, .2) 0%, rgba(248, 250, 252, 0) 65%),
+    linear-gradient(180deg, #ecfdf7 0%, #f7f5f1 38%);
 }
 
 .app-main--full-page {

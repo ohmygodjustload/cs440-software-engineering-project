@@ -8,7 +8,7 @@
  */
 
 import { HttpClient } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, HostBinding, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NavigationCancel,
@@ -232,6 +232,17 @@ export class AppComponent {
 
   get showsRoleSwitcher(): boolean {
     return isEnhancedUser(this.signedInUser);
+  }
+
+  /** Continuous role wash on the shell so header and page share one surface (no hairline seam). */
+  @HostBinding('class.app-shell--client')
+  get hostShellClient(): boolean {
+    return this.showsRoleSwitcher && this.activeEnhancedRole === 'client';
+  }
+
+  @HostBinding('class.app-shell--provider')
+  get hostShellProvider(): boolean {
+    return this.showsRoleSwitcher && this.activeEnhancedRole === 'provider';
   }
 
   get activeEnhancedRole(): EnhancedRole {
