@@ -34,6 +34,8 @@ interface CalendarDay {
   date: Date;
   isCurrentMonth: boolean;
   isToday: boolean;
+  /** True when the calendar day is before today (local midnight). */
+  isPast: boolean;
   items: CalendarItem[];
 }
 
@@ -164,6 +166,15 @@ export class CalendarComponent implements OnInit {
     return `${category.label}. ${state.label}. ${item.title}.`;
   }
 
+  /** Agenda/day rows: mute items whose calendar day has already ended. */
+  isPastItem(item: CalendarItem): boolean {
+    const start = new Date(item.startDateTime);
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const itemDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    return itemDay.getTime() < startOfToday.getTime();
+  }
+
   previousMonth(): void {
     this.changePeriod(-1);
   }
@@ -241,13 +252,16 @@ export class CalendarComponent implements OnInit {
       from = new Date(year, month, 1 - new Date(year, month, 1).getDay());
     }
     const count = this.visibleDayCount();
-    const today = new Date().toDateString();
+    const now = new Date();
+    const todayKey = now.toDateString();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     this.days = Array.from({length: count}, (_, index) => {
       const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + index);
       return {
         date,
         isCurrentMonth: date.getMonth() === month,
-        isToday: date.toDateString() === today,
+        isToday: date.toDateString() === todayKey,
+        isPast: date.getTime() < startOfToday,
         items: []
       };
     });

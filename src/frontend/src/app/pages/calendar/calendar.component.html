@@ -49,7 +49,7 @@
       [attr.aria-label]="view === 'day' ? 'Appointments for this day' : 'Appointments'"
       [attr.aria-busy]="loading">
       @for (item of listItems; track item.id) {
-        <li class="calendar-agenda__item">
+        <li class="calendar-agenda__item" [class.is-past]="isPastItem(item)">
           <app-calendar-event [item]="item"
             [category]="categoryToken(item)" [state]="stateToken(item)"
             [accessibleLabel]="itemAriaLabel(item)"
@@ -73,8 +73,10 @@
       @if (days.length > week * 7) {
         <div class="calendar-row" role="row">
           @for (day of days.slice(week * 7, week * 7 + 7); track day.date.getTime()) {
-            <div class="calendar-day" role="cell" [class.outside-month]="!day.isCurrentMonth"
-              [attr.aria-label]="day.date | date:'fullDate'">
+            <div class="calendar-day" role="cell"
+              [class.outside-month]="!day.isCurrentMonth"
+              [class.is-past]="day.isPast"
+              [attr.aria-label]="(day.date | date:'fullDate') + (day.isPast ? ', past day' : '')">
               <span class="day-number" [class.is-today]="day.isToday" [attr.aria-current]="day.isToday ? 'date' : null">{{ day.date.getDate() }}</span>
               @for (item of day.items; track item.id) {
                 <app-calendar-event [item]="item"

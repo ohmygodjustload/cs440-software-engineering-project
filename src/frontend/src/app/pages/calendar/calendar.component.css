@@ -174,8 +174,78 @@ button:focus-visible {
 }
 
 .calendar-day { 
+  position: relative;
   min-height: 78px; 
   padding: 8px 4px; 
+  transition: background-color .15s;
+}
+
+/* Past days: soft wash over the cell so every card reads as historical
+   without stripping status/category color. */
+.calendar-day.is-past {
+  background:
+    linear-gradient(180deg, rgb(52 75 72 / 4%), rgb(52 75 72 / 7%)),
+    #f4f6f5;
+}
+
+.calendar-day.is-past.outside-month {
+  background:
+    linear-gradient(180deg, rgb(52 75 72 / 3%), rgb(52 75 72 / 5%)),
+    #f7f8f7;
+}
+
+.calendar-day.is-past::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    transparent 0%,
+    transparent 62%,
+    rgb(52 75 72 / 5%) 100%
+  );
+}
+
+.calendar-day.is-past > * {
+  position: relative;
+  z-index: 1;
+}
+
+.calendar-day.is-past .day-number:not(.is-today) {
+  color: #8b9591;
+}
+
+.calendar-day.is-past app-calendar-event {
+  opacity: .72;
+}
+
+.calendar-agenda__item.is-past app-calendar-event {
+  opacity: .72;
+}
+
+.calendar-agenda__item.is-past {
+  position: relative;
+}
+
+.calendar-agenda__item.is-past::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: 8px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgb(52 75 72 / 4%),
+    transparent 40%
+  );
+}
+
+.calendar-agenda__item.is-past > * {
+  position: relative;
+  z-index: 1;
 }
 
 .calendar-day + .calendar-day,

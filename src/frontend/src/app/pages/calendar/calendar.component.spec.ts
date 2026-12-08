@@ -382,6 +382,38 @@ describe('CalendarComponent', () => {
     expect(canceledSlot.classList).toContain('state-canceled-slot');
   });
 
+  it('marks calendar days before today as past without changing card status labels', () => {
+    const past = new Date();
+    past.setDate(past.getDate() - 2);
+    past.setHours(10, 0, 0, 0);
+    const pastEnd = new Date(past.getTime() + 60 * 60 * 1000);
+
+    service.getItems.and.returnValue(of([
+      {
+        id: 'past-booked',
+        title: 'Yesterday checkup',
+        category: 'Medical',
+        status: 'Booked',
+        startDateTime: past.toISOString(),
+        endDateTime: pastEnd.toISOString()
+      }
+    ]));
+
+    const fixture = TestBed.createComponent(CalendarComponent);
+    fixture.componentInstance.month = new Date(past.getFullYear(), past.getMonth(), 1);
+    fixture.detectChanges();
+
+    const pastCell = Array.from(
+      fixture.nativeElement.querySelectorAll('.calendar-day') as NodeListOf<HTMLElement>
+    ).find((cell) => cell.classList.contains('is-past')
+      && cell.textContent?.includes('Yesterday checkup'));
+
+    expect(pastCell).toBeTruthy();
+    expect(pastCell?.getAttribute('aria-label')).toContain('past day');
+    expect(pastCell?.querySelector('.status-badge')?.textContent).toContain('Booked');
+    expect(fixture.nativeElement.querySelector('.calendar-day.is-today.is-past')).toBeNull();
+  });
+
   it('uses category and status pills instead of a separate legend', () => {
     service.getItems.and.returnValue(of([
       {
