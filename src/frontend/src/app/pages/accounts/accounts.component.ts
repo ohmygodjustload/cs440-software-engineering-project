@@ -90,6 +90,7 @@ export class AccountsComponent implements OnInit {
 
   getAccountType(account: User): string {
     if (account.isAdmin) return 'Admin';
+    if (account.isClient && account.isServiceProvider) return 'Client and Provider';
     if (account.isClient) return 'Client';
     if (account.isServiceProvider) return 'Service Provider';
     return 'Unknown';
