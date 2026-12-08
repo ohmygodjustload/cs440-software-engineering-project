@@ -1,6 +1,6 @@
 /** Client bookings or provider appointment history, grouped by local start time. */
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, DoCheck, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 
@@ -22,7 +22,7 @@ interface ChartCount {
   templateUrl: './statistics.component.html',
   styleUrl: './statistics.component.css'
 })
-export class StatisticsComponent implements OnInit {
+export class StatisticsComponent implements OnInit, DoCheck {
   private readonly service = inject(StatisticsService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
@@ -114,6 +114,14 @@ export class StatisticsComponent implements OnInit {
   ngOnInit(): void {
     this.roles = this.service.availableRoles();
     this.role = this.resolveRole();
+    this.load();
+  }
+
+  ngDoCheck(): void {
+    if (this.loading || this.roles.length < 2) return;
+    const next = this.resolveRole();
+    if (next === this.role) return;
+    this.role = next;
     this.load();
   }
 

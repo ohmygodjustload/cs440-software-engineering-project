@@ -180,8 +180,9 @@ export class AppointmentsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    if (this.activeRole === 'client') this.load();
-    if (this.activeRole === 'provider') this.loadProviderAppointments();
+    // Enhanced accounts preload both lenses so a header role switch can stay on this tab.
+    if (this.activeRole === 'client' || this.isEnhanced) this.load();
+    if (this.activeRole === 'provider' || this.isEnhanced) this.loadProviderAppointments();
   }
 
   load(): void {

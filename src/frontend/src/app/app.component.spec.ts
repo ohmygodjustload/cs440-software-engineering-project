@@ -597,6 +597,7 @@ describe('AppComponent with native view transitions', () => {
     localStorage.removeItem('baaam.enhanced.activeRole.both');
     const component = TestBed.createComponent(AppComponent).componentInstance;
     const router = TestBed.inject(Router);
+    Object.defineProperty(router, 'url', { configurable: true, get: () => '/home' });
     spyOn(router, 'navigateByUrl').and.resolveTo(true);
 
     expect(component.navLinks.map((link) => link.path)).toContain('/appointments');
@@ -613,5 +614,28 @@ describe('AppComponent with native view transitions', () => {
     expect(localStorage.getItem('baaam.enhanced.activeRole.both')).toBe('provider');
     expect(router.navigateByUrl).toHaveBeenCalledWith('/home-provider');
     expect(component.title).toBe('BAAAM / ENHANCED');
+  });
+
+  it('stays on a shared tab when switching enhanced roles', () => {
+    authService.getCurrentUser.and.returnValue({
+      id: 'both',
+      firstName: 'Jane',
+      lastName: 'Doe',
+      username: 'jane',
+      isClient: true,
+      isServiceProvider: true,
+      isAdmin: false
+    });
+    localStorage.setItem('baaam.enhanced.activeRole.both', 'client');
+    const component = TestBed.createComponent(AppComponent).componentInstance;
+    const router = TestBed.inject(Router);
+    Object.defineProperty(router, 'url', { configurable: true, get: () => '/calendar' });
+    spyOn(router, 'navigateByUrl').and.resolveTo(true);
+
+    component.switchEnhancedRole('provider');
+
+    expect(localStorage.getItem('baaam.enhanced.activeRole.both')).toBe('provider');
+    expect(component.activeEnhancedRole).toBe('provider');
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 });

@@ -293,7 +293,16 @@ export class AppComponent {
     this.pendingEnhancedRole = role;
     this.enhancedRoleUserId = user.id;
     saveEnhancedRole(user, role);
-    void this.router.navigateByUrl(homeForRole(role));
+
+    // Only leave when this page belongs to the other role (home / book / create-slots).
+    const pathRole = roleForPath(this.currentPath);
+    if (pathRole !== null && pathRole !== role) {
+      void this.router.navigateByUrl(homeForRole(role));
+      return;
+    }
+
+    // Shared tabs (calendar, appointments, …): stay put; shell + page read the new role.
+    this.pendingEnhancedRole = null;
   }
 
   get usesFullPageLayout(): boolean {
