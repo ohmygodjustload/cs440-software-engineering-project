@@ -13,33 +13,90 @@
 
 .app-header {
   height: 5rem;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
+  column-gap: 24px;
   padding: 0 4rem;
   position: relative;
+  border-top: 3px solid transparent;
   background: #faf9f6;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   flex-shrink: 0;
   /* Fades with the page in the fallback transition (never triggers on native cross-fades). */
   transition: opacity 180ms ease;
 }
 
+/*
+  Enhanced accounts: brand + role switcher share the top row with the account chip.
+  Nav sits alone on a second row so the wide pill never fights the switcher for width.
+*/
+.app-header--enhanced {
+  height: auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "identity account"
+    "nav nav";
+  row-gap: 8px;
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+
+.app-header--enhanced .app-header__identity {
+  grid-area: identity;
+}
+
+.app-header--enhanced .app-nav {
+  grid-area: nav;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  justify-self: stretch;
+}
+
+.app-header--enhanced .app-account {
+  grid-area: account;
+}
+
+.app-header--client {
+  border-top-color: #2563eb;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.app-header--provider {
+  border-top-color: #059669;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 
 /* BAAAM text */
+
+.app-header__identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  justify-self: start;
+}
 
 .app-brand {
   font-size: 20px;
   font-weight: 400;
   color: #344b48;
+  white-space: nowrap;
 }
-
 
 /* Centers navigation in header */
 
 .app-nav {
-  position: absolute;
-
-  left: 50%;
-  transform: translateX(-50%);
+  position: static;
+  transform: none;
+  min-width: 0;
 }
 
 
@@ -59,7 +116,7 @@
   border: 1px solid #dedbd2;
   border-radius: 999px;
 
-  background: #f7f5f1;
+  background: rgba(247, 245, 241, .88);
 }
 
 /* Lay each link and its notification badge side by side inside the pill */
@@ -111,6 +168,18 @@
   background: #dce9ed;
 }
 
+.app-header--client .app-nav__link--active,
+.app-header--client .app-nav__link--active:hover {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.app-header--provider .app-nav__link--active,
+.app-header--provider .app-nav__link--active:hover {
+  background: #d1fae5;
+  color: #047857;
+}
+
 /* Unread-notification emphasis on the Notifications / Activity pill button.
    Text matches the other tabs; a subtle red border pulsates in transparency
    to draw attention to the tab itself — no separate dot or bubble. Hidden when 0 unread. */
@@ -142,10 +211,73 @@
   align-items: center;
   gap: 10px;
 
-  margin-left: auto;
+  margin-left: 0;
+  justify-self: end;
 
   color: #344b48;
   font-size: 13px;
+}
+
+.app-account__help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 34px;
+  min-width: 34px;
+  padding: 0 7px;
+
+  border: 2px solid #243634;
+  border-radius: 999px;
+  background: #faf9f6;
+  color: #1f2f2d;
+
+  line-height: 1;
+  text-decoration: none;
+  overflow: hidden;
+
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    padding 220ms ease;
+}
+
+.app-account__help-icon {
+  display: block;
+  flex-shrink: 0;
+  color: #1f2f2d;
+}
+
+.app-account__help-label {
+  max-width: 0;
+  opacity: 0;
+  font-weight: 600;
+  color: #1f2f2d;
+  white-space: nowrap;
+
+  transition:
+    max-width 220ms ease,
+    opacity 180ms ease,
+    margin-left 220ms ease;
+}
+
+.app-account__help:hover,
+.app-account__help:focus-visible {
+  background: #f0efea;
+  border-color: #1f2f2d;
+  padding: 0 13px;
+}
+
+.app-account__help:hover .app-account__help-label,
+.app-account__help:focus-visible .app-account__help-label {
+  max-width: 48px;
+  opacity: 1;
+  margin-left: 6px;
+}
+
+.app-account__help:focus-visible {
+  outline: 2px solid #344b48;
+  outline-offset: 3px;
 }
 
 .app-account__initials {
@@ -199,6 +331,27 @@
   padding: 0;
   background: #f7f5f1;
   flex-grow: 1;
+  transition: background 220ms ease;
+}
+
+.app-main--client,
+.app-main--provider {
+  background: transparent;
+}
+
+/* One continuous wash behind header + page — removes the hairline under the nav. */
+:host.app-shell--client {
+  background:
+    radial-gradient(ellipse 110% 55% at 0% 0%, rgba(191, 219, 254, .34) 0%, rgba(248, 250, 252, 0) 70%),
+    radial-gradient(ellipse 90% 45% at 100% 0%, rgba(219, 234, 254, .22) 0%, rgba(248, 250, 252, 0) 65%),
+    linear-gradient(180deg, #eef5ff 0%, #f7f5f1 38%);
+}
+
+:host.app-shell--provider {
+  background:
+    radial-gradient(ellipse 110% 55% at 0% 0%, rgba(167, 243, 208, .3) 0%, rgba(248, 250, 252, 0) 70%),
+    radial-gradient(ellipse 90% 45% at 100% 0%, rgba(209, 250, 229, .2) 0%, rgba(248, 250, 252, 0) 65%),
+    linear-gradient(180deg, #ecfdf7 0%, #f7f5f1 38%);
 }
 
 .app-main--full-page {
@@ -242,7 +395,7 @@
 }
 
 @media (max-width: 1450px) {
-  .app-header {
+  .app-header:not(.app-header--enhanced) {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -251,7 +404,7 @@
     padding: 12px clamp(16px, 3vw, 48px);
   }
 
-  .app-nav {
+  .app-header:not(.app-header--enhanced) .app-nav {
     position: static;
     transform: none;
     order: 1;
@@ -259,8 +412,47 @@
     overflow-x: auto;
   }
 
-  .app-nav__list {
+  .app-header:not(.app-header--enhanced) .app-nav__list {
     width: max-content;
     margin-inline: auto;
+  }
+
+  .app-header--enhanced {
+    padding-inline: clamp(16px, 3vw, 48px);
+  }
+
+  .app-header--enhanced .app-nav {
+    width: 100%;
+    overflow-x: auto;
+    justify-self: stretch;
+  }
+
+  .app-header--enhanced .app-nav__list {
+    width: max-content;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 650px) {
+  .app-header__identity {
+    width: auto;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .app-brand {
+    font-size: 16px;
+  }
+
+  .app-account {
+    margin-left: 0;
+  }
+
+  .app-account__name {
+    display: none;
+  }
+
+  .app-header--enhanced {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 }

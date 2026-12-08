@@ -118,6 +118,36 @@ describe('AppComponent', () => {
     ]);
   });
 
+  it('renders the role switcher only for an enhanced account', () => {
+    authService.getCurrentUser.and.returnValue({
+      id: 'enhanced-user',
+      firstName: 'Jamie',
+      lastName: 'Lee',
+      username: 'jamie',
+      isClient: true,
+      isServiceProvider: true,
+      isAdmin: false
+    });
+    localStorage.removeItem('baaam.enhanced.activeRole.enhanced-user');
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    const options = Array.from(
+      fixture.nativeElement.querySelectorAll('.role-switcher__option')
+    ) as HTMLButtonElement[];
+    const labels = Array.from(
+      fixture.nativeElement.querySelectorAll('.app-nav__link')
+    ).map((link) => (link as HTMLElement).textContent?.trim());
+
+    expect(options.map(option => option.textContent?.trim())).toEqual(['Client', 'Provider']);
+    expect(options[0].getAttribute('aria-pressed')).toBe('true');
+    expect(fixture.nativeElement.querySelector('.app-header--enhanced')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.app-header--client')).not.toBeNull();
+    expect(labels).toContain('Appointments');
+    expect(labels).not.toContain('Book appointment');
+    expect(labels).not.toContain('Create appointment');
+  });
+
   it('should render the router outlet used by the routed pages', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -554,7 +584,7 @@ describe('AppComponent with native view transitions', () => {
     expect(container.classList.contains('route-hidden')).toBeFalse();
   }));
 
-  it('offers both booking and creation links for the same enhanced account', () => {
+  it('scopes enhanced navigation to the selected role and persists role switches', () => {
     authService.getCurrentUser.and.returnValue({
       id: 'both',
       firstName: 'Jane',
@@ -564,12 +594,103 @@ describe('AppComponent with native view transitions', () => {
       isServiceProvider: true,
       isAdmin: false
     });
+    localStorage.removeItem('baaam.enhanced.activeRole.both');
     const component = TestBed.createComponent(AppComponent).componentInstance;
-    const paths = component.navLinks.map((link) => link.path);
+    const router = TestBed.inject(Router);
+    Object.defineProperty(router, 'url', { configurable: true, get: () => '/home' });
+    spyOn(router, 'navigateByUrl').and.resolveTo(true);
 
-    expect(paths).toContain('/enhanced-home');
-    expect(paths).toContain('/appointments');
-    expect(paths).toContain('/create-slots');
+    expect(component.navLinks.map((link) => link.path)).toContain('/appointments');
+    expect(component.navLinks.map((link) => link.path)).not.toContain('/book-appointment');
+    expect(component.navLinks.map((link) => link.path)).not.toContain('/create-slots');
+
+    component.switchEnhancedRole('provider');
+
+    const providerPaths = component.navLinks.map((link) => link.path);
+    expect(providerPaths).toContain('/home-provider');
+    expect(providerPaths).toContain('/appointments');
+    expect(providerPaths).not.toContain('/create-slots');
+    expect(providerPaths).not.toContain('/book-appointment');
+    expect(localStorage.getItem('baaam.enhanced.activeRole.both')).toBe('provider');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/home-provider');
     expect(component.title).toBe('BAAAM / ENHANCED');
   });
+
+  it('stays on a shared tab when switching enhanced roles', () => {
+    authService.getCurrentUser.and.returnValue({
+      id: 'both',
+      firstName: 'Jane',
+      lastName: 'Doe',
+      username: 'jane',
+      isClient: true,
+      isServiceProvider: true,
+      isAdmin: false
+    });
+    localStorage.setItem('baaam.enhanced.activeRole.both', 'client');
+    const component = TestBed.createComponent(AppComponent).componentInstance;
+    const router = TestBed.inject(Router);
+    Object.defineProperty(router, 'url', { configurable: true, get: () => '/calendar' });
+    spyOn(router, 'navigateByUrl').and.resolveTo(true);
+
+    component.switchEnhancedRole('provider');
+
+    expect(localStorage.getItem('baaam.enhanced.activeRole.both')).toBe('provider');
+    expect(component.activeEnhancedRole).toBe('provider');
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+  describe('help button', () => {
+    const baseUser = {
+      id: 'user-id',
+      firstName: 'Jane',
+      lastName: 'Porter',
+      username: 'JanePorter123',
+      isClient: true,
+      isServiceProvider: false,
+      isAdmin: false
+    };
+
+    it('should not render the help button when signed out', () => {
+      authService.getCurrentUser.and.returnValue(null);
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      const helpLink = fixture.nativeElement.querySelector('.app-account__help');
+
+      expect(helpLink).toBeNull();
+    });
+
+    it('should render the help button with icon, label, and new-tab PDF link for signed-in users', () => {
+      authService.getCurrentUser.and.returnValue(baseUser);
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      const helpLink = fixture.nativeElement.querySelector(
+        '.app-account__help'
+      ) as HTMLAnchorElement | null;
+
+      expect(helpLink).not.toBeNull();
+      expect(helpLink?.querySelector('svg.app-account__help-icon')).not.toBeNull();
+      expect(helpLink?.textContent).toContain('Help');
+      expect(helpLink?.getAttribute('aria-label')).toBe('Open help documentation');
+      expect(helpLink?.getAttribute('href')).toContain('docs/BAAAM-UserManual.pdf');
+      expect(helpLink?.getAttribute('target')).toBe('_blank');
+      expect(helpLink?.getAttribute('rel')).toBe('noopener noreferrer');
+    });
+
+    it('should render the help button for service providers and admins as well', () => {
+      for (const roleOverrides of [
+        { isClient: false, isServiceProvider: true, isAdmin: false },
+        { isClient: false, isServiceProvider: false, isAdmin: true }
+      ]) {
+        authService.getCurrentUser.and.returnValue({ ...baseUser, ...roleOverrides });
+        const fixture = TestBed.createComponent(AppComponent);
+        fixture.detectChanges();
+
+        const helpLink = fixture.nativeElement.querySelector('.app-account__help');
+        expect(helpLink).not.toBeNull();
+      }
+    });
+  });
+
+
 });

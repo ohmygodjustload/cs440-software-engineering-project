@@ -2,7 +2,8 @@ import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of, switchMap } from 'rxjs';
-import { homeRoute } from '../routing/home-route';
+import { homeRoute, isEnhancedUser } from '../routing/home-route';
+import { saveEnhancedRole } from '../routing/enhanced-role';
 import { AccountModesService } from '../services/account-modes.service';
 import { AuthService } from '../services/auth.service';
 
@@ -26,8 +27,15 @@ export const accountHomeGuard: CanActivateFn = (route, state) => {
       const sameRoles = cached?.id === user.id && cached.isClient === user.isClient &&
         cached.isServiceProvider === user.isServiceProvider && cached.isAdmin === user.isAdmin &&
         (cached.isActive !== false) === (user.isActive !== false);
-      return sameRoles ? of(result(homeRoute(user))) : modes.refreshSession().pipe(
-        map(response => result(homeRoute(response.user)))
+      const destination = (resolvedUser: typeof user) => {
+        if (isEnhancedUser(resolvedUser)) {
+          saveEnhancedRole(resolvedUser, currentPath === '/home-provider' ? 'provider' : 'client');
+          return true;
+        }
+        return result(homeRoute(resolvedUser));
+      };
+      return sameRoles ? of(destination(user)) : modes.refreshSession().pipe(
+        map(response => destination(response.user))
       );
     }),
     catchError((error: unknown) => {
@@ -36,7 +44,12 @@ export const accountHomeGuard: CanActivateFn = (route, state) => {
         return of(router.createUrlTree(['/login'], { queryParams: { reason: 'auth', returnUrl: state.url } }));
       }
       // During an API outage retain the last authenticated role destination; role-protected APIs still authorize every operation.
-      return of(result(homeRoute(auth.getCurrentUser())));
+      const currentUser = auth.getCurrentUser();
+      if (currentUser && isEnhancedUser(currentUser)) {
+        saveEnhancedRole(currentUser, currentPath === '/home-provider' ? 'provider' : 'client');
+        return of(true);
+      }
+      return of(result(homeRoute(currentUser)));
     })
   );
 };

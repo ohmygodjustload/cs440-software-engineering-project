@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
 import { homeRoute, isEnhancedUser } from '../routing/home-route';
+import { homeForRole, readEnhancedRole } from '../routing/enhanced-role';
 import { AuthService } from '../services/auth.service';
 
 export const authGuard: CanActivateFn = (_route, state) => {
@@ -58,7 +59,13 @@ export const guestGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   const user = authService.getCurrentUser();
-  const home = user?.isAdmin ? '/home-admin' : user?.isServiceProvider ? '/home-provider' : '/home';
+  const home = user && isEnhancedUser(user)
+    ? homeForRole(readEnhancedRole(user))
+    : user?.isAdmin
+      ? '/home-admin'
+      : user?.isServiceProvider
+        ? '/home-provider'
+        : '/home';
   return authService.isAuthenticated() ? router.createUrlTree([home]) : true;
 };
 /** Allows the provider workspace only for active, signed-in provider accounts. */
@@ -80,7 +87,11 @@ export const providerGuard: CanActivateFn = (_route, state) => {
 export const homeGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  const destination = homeRoute(auth.getCurrentUser());
+  const user = auth.getCurrentUser();
+  if (user && isEnhancedUser(user)) {
+    return router.createUrlTree([homeForRole(readEnhancedRole(user))]);
+  }
+  const destination = homeRoute(user);
   return destination === '/home' ? true: router.createUrlTree([destination]);
 };
 
@@ -89,5 +100,8 @@ export const enhancedGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const user = auth.getCurrentUser();
-  return isEnhancedUser(user) ? true : router.createUrlTree([homeRoute(user)]);
+  if (user && isEnhancedUser(user)) {
+    return router.createUrlTree([homeForRole(readEnhancedRole(user))]);
+  }
+  return router.createUrlTree([homeRoute(user)]);
 }

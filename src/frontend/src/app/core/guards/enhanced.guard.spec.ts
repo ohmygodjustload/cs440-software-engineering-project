@@ -9,6 +9,7 @@ describe('enhanced routing guards', () => {
     isClient: true, isServiceProvider: true, isAdmin: false, isActive: true };
   let auth: jasmine.SpyObj<AuthService>;
   beforeEach(() => {
+    localStorage.removeItem('baaam.enhanced.activeRole.account-1');
     auth = jasmine.createSpyObj<AuthService>('AuthService', ['getCurrentUser', 'isAuthenticated']);
     auth.getCurrentUser.and.returnValue(user);
     auth.isAuthenticated.and.returnValue(true);
@@ -18,7 +19,13 @@ describe('enhanced routing guards', () => {
     return TestBed.runInInjectionContext(() => guard({} as never, { url: '/enhanced-home' } as never));
   }
   function path(result: unknown) { return TestBed.inject(Router).serializeUrl(result as UrlTree); }
-  it('allows an account with both roles', () => expect(run(enhancedGuard)).toBeTrue());
+  it('redirects an enhanced account to its client workspace by default', () => {
+    expect(path(run(enhancedGuard))).toBe('/home');
+  });
+  it('restores a saved provider workspace', () => {
+    localStorage.setItem('baaam.enhanced.activeRole.account-1', 'provider');
+    expect(path(run(enhancedGuard))).toBe('/home-provider');
+  });
   it('redirects client-only accounts to client Home', () => {
     auth.getCurrentUser.and.returnValue({ ...user, isServiceProvider: false });
     expect(path(run(enhancedGuard))).toBe('/home');
@@ -31,7 +38,7 @@ describe('enhanced routing guards', () => {
     auth.getCurrentUser.and.returnValue({ ...user, isAdmin: true });
     expect(path(run(enhancedGuard))).toBe('/home-admin');
   });
-  it('uses Enhanced Home when a signed-in dual-role user opens /home', () => {
-    expect(path(run(homeGuard))).toBe('/enhanced-home');
+  it('uses the selected role Home when a dual-role user opens /home', () => {
+    expect(path(run(homeGuard))).toBe('/home');
   });
 });

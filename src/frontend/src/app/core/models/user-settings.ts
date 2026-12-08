@@ -54,7 +54,7 @@ export const CALENDAR_VIEWS: readonly CalendarViewOption[] = [
 ];
 
 /** Id of a secondary-navigation destination on the Settings page. */
-export type SettingsTabId = 'profile' | 'login' | 'preferences' | 'privacy' | 'account';
+export type SettingsTabId = 'profile' | 'login' | 'preferences' | 'notifications' | 'privacy' | 'account';
 
 /** One item in the Settings secondary navigation strip. */
 export interface SettingsTab {
@@ -69,16 +69,16 @@ export interface SettingsTab {
 /**
  * Secondary navigation for the Settings page. Each entry switches a panel on
  * this page (accessible tabs, not routes): Profile holds the editable
- * identity form, Preferences holds calendar/notification choices, Login &
- * security shows read-only account facts, and Privacy explains data handling.
- * Nothing here invents a password, verification, or delete workflow — areas
- * without backend support stay read-only with an honest explanation.
+ * identity form, Preferences holds calendar defaults, Notifications holds
+ * delivery and category choices, Login & security shows read-only account
+ * facts, and Privacy explains data handling.
  */
 export const SETTINGS_TABS: readonly SettingsTab[] = [
   { id: 'profile', label: 'Profile', available: true },
   { id: 'account', label: 'Account type', available: true },
   { id: 'login', label: 'Login & security', available: true },
   { id: 'preferences', label: 'Preferences', available: true },
+  { id: 'notifications', label: 'Notifications', available: true },
   { id: 'privacy', label: 'Privacy', available: true }
 ];
 

@@ -18,6 +18,15 @@
   --color-border: #d9e2ec;
   --radius: 8px;
   --display: block;
+
+  /* Shared chrome for signed-in client/provider pages */
+  --page-ink: #344945;
+  --page-title-size: 32px;
+  --page-title-weight: 500;
+  --page-title-tracking: -0.6px;
+  --page-lede-size: 14px;
+  --page-shell-max: 980px;
+  --page-shell-padding: 28px 24px 80px;
 }
 
 * {
@@ -78,5 +87,62 @@ body {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
+  }
+}
+
+/* Enhanced shell: two intentional tiers keep role controls clear of the centered navigation. */
+.app-header.app-header--client,
+.app-header.app-header--provider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "identity account"
+    "navigation navigation";
+  height: auto;
+  min-height: 7rem;
+  padding: 10px 4rem 12px;
+  column-gap: 24px;
+  row-gap: 9px;
+}
+
+.app-header--client .app-header__identity,
+.app-header--provider .app-header__identity {
+  grid-area: identity;
+}
+
+.app-header--client .app-nav,
+.app-header--provider .app-nav {
+  grid-area: navigation;
+  justify-self: stretch;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.app-header--client .app-nav__list,
+.app-header--provider .app-nav__list {
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.app-header--client .app-account,
+.app-header--provider .app-account {
+  grid-area: account;
+}
+
+@media (max-width: 650px) {
+  .app-header.app-header--client,
+  .app-header.app-header--provider {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "identity"
+      "navigation"
+      "account";
+    padding: 10px 16px 12px;
+  }
+
+  .app-header--client .app-account,
+  .app-header--provider .app-account {
+    justify-self: start;
   }
 }

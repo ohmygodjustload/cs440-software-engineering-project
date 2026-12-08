@@ -6,6 +6,7 @@ import { of, throwError } from 'rxjs';
 import { Appointment } from '../../core/models/appointment';
 import { ProviderHomeService } from '../../core/services/home-provider.service';
 import { SlotsService } from '../../core/services/slots.service';
+import { AuthService } from '../../core/services/auth.service';
 import { ProviderHomeComponent } from './home-provider.component';
 
 describe('ProviderHomeComponent', () => {
@@ -32,6 +33,7 @@ describe('ProviderHomeComponent', () => {
       imports: [ProviderHomeComponent],
       providers: [
         provideRouter([]),
+        { provide: AuthService, useValue: { getCurrentUser: () => ({ firstName: 'Jane', username: 'janedoe' }) } },
         { provide: ProviderHomeService, useValue: { bookings: () => of([booked]) } },
         {
           provide: SlotsService,
@@ -52,6 +54,14 @@ describe('ProviderHomeComponent', () => {
     fixture.detectChanges();
 
     expect(component.upcomingBooked.map((item) => item.id)).toEqual(['b1']);
+  });
+
+  it('personalizes the time-based greeting with the first name', () => {
+    const component = createComponent().componentInstance;
+    component.now = new Date(2026, 9, 14, 9);
+
+    expect(component.greeting).toBe('Good morning');
+    expect(component.firstName).toBe('Jane');
   });
 
   it('shows an error instead of allowing override when update conflicts with a booked slot', () => {
@@ -240,6 +250,7 @@ describe('ProviderHomeComponent', () => {
       imports: [ProviderHomeComponent],
       providers: [
         provideRouter([]),
+        { provide: AuthService, useValue: { getCurrentUser: () => ({ firstName: 'Jane', username: 'janedoe' }) } },
         { provide: ProviderHomeService, useValue: { bookings: () => of([booked, recent]) } },
         {
           provide: SlotsService,
@@ -283,6 +294,7 @@ describe('ProviderHomeComponent', () => {
       imports: [ProviderHomeComponent],
       providers: [
         provideRouter([]),
+        { provide: AuthService, useValue: { getCurrentUser: () => ({ firstName: 'Jane', username: 'janedoe' }) } },
         { provide: ProviderHomeService, useValue: { bookings: () => of([booked, openSlot]) } },
         {
           provide: SlotsService,
@@ -329,6 +341,7 @@ describe('ProviderHomeComponent', () => {
       imports: [ProviderHomeComponent],
       providers: [
         provideRouter([]),
+        { provide: AuthService, useValue: { getCurrentUser: () => ({ firstName: 'Jane', username: 'janedoe' }) } },
         { provide: ProviderHomeService, useValue: { bookings: () => of([booked, openSlot]) } },
         {
           provide: SlotsService,

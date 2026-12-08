@@ -147,4 +147,99 @@ describe('Appointments overview', () => {
     expect(laterLabels).not.toContain('Edit note');
     expect(laterRow.querySelector('button.danger')).toBeNull();
   });
+
+  it('scopes enhanced appointments to the active client role', () => {
+    localStorage.setItem('baaam.enhanced.activeRole.enhanced-1', 'client');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [AppointmentsComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            getCurrentUser: () => ({
+              id: 'enhanced-1',
+              firstName: 'Jamie',
+              lastName: 'Lee',
+              username: 'jamie',
+              isClient: true,
+              isServiceProvider: true,
+              isAdmin: false,
+              isActive: true
+            })
+          }
+        },
+        { provide: ProviderHomeService, useValue: { bookings: () => of([]) } },
+        { provide: SlotsService, useValue: {} },
+        {
+          provide: AppointmentsOverviewService,
+          useValue: {
+            loadAppointments: () => of([]),
+            updateNotes: () => of({} as Appointment),
+            cancelBooking: () => of({} as Appointment),
+            loadCanceledHistory: () => of([])
+          }
+        }
+      ]
+    });
+    const fixture = TestBed.createComponent(AppointmentsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.activeRole).toBe('client');
+    expect(component.enhancedRoles).toEqual(['client']);
+    const native: HTMLElement = fixture.nativeElement;
+    expect(native.textContent).toContain('+ New appointment');
+    expect(native.textContent).not.toContain('+ Add appointment slot');
+    expect(native.textContent).not.toContain('As a service provider');
+  });
+
+  it('scopes enhanced appointments to the active provider role', () => {
+    localStorage.setItem('baaam.enhanced.activeRole.enhanced-1', 'provider');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [AppointmentsComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            getCurrentUser: () => ({
+              id: 'enhanced-1',
+              firstName: 'Jamie',
+              lastName: 'Lee',
+              username: 'jamie',
+              isClient: true,
+              isServiceProvider: true,
+              isAdmin: false,
+              isActive: true
+            })
+          }
+        },
+        { provide: ProviderHomeService, useValue: { bookings: () => of([]) } },
+        { provide: SlotsService, useValue: {} },
+        {
+          provide: AppointmentsOverviewService,
+          useValue: {
+            loadAppointments: () => of([]),
+            updateNotes: () => of({} as Appointment),
+            cancelBooking: () => of({} as Appointment),
+            loadCanceledHistory: () => of([])
+          }
+        }
+      ]
+    });
+    const fixture = TestBed.createComponent(AppointmentsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.activeRole).toBe('provider');
+    expect(component.enhancedRoles).toEqual(['provider']);
+    const native: HTMLElement = fixture.nativeElement;
+    expect(native.textContent).toContain('+ Add appointment slot');
+    expect(native.textContent).not.toContain('+ New appointment');
+    expect(native.textContent).not.toContain('As a client');
+  });
+
 });
