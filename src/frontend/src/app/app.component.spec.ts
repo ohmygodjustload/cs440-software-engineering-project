@@ -607,7 +607,7 @@ describe('AppComponent with native view transitions', () => {
       expect(helpLink?.querySelector('svg.app-account__help-icon')).not.toBeNull();
       expect(helpLink?.textContent).toContain('Help');
       expect(helpLink?.getAttribute('aria-label')).toBe('Open help documentation');
-      expect(helpLink?.getAttribute('href')).toContain('data:application/pdf;base64,');
+      expect(helpLink?.getAttribute('href')).toContain('docs/BAAAM-UserManual.pdf');
       expect(helpLink?.getAttribute('target')).toBe('_blank');
       expect(helpLink?.getAttribute('rel')).toBe('noopener noreferrer');
     });
