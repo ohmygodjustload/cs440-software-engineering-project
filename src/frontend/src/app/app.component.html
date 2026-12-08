@@ -13,7 +13,7 @@
     [class.app-header--client]="showsRoleSwitcher && activeEnhancedRole === 'client'"
     [class.app-header--provider]="showsRoleSwitcher && activeEnhancedRole === 'provider'"
   >
-    
+      <div class="app-header__identity">
       <span class="app-brand">{{ title }}</span>
       @if (showsRoleSwitcher) {
         <app-role-switcher
@@ -21,6 +21,7 @@
           (roleChange)="switchEnhancedRole($event)"
         />
       }
+    </div>
     <nav class="app-nav" aria-label="Main">
       <ul class="app-nav__list">
         @for (link of navLinks; track link.path) {
