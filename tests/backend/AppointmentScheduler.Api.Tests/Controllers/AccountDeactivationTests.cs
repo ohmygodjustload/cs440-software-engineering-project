@@ -190,7 +190,7 @@ public class AccountDeactivationTests
             booking.StartDateTime.ToString("u"),
             notification.Reason ?? "");
         Assert.Contains(
-            "deactivated",
+            "terminated",
             (notification.Reason ?? "").ToLowerInvariant());
 
         Assert.Contains(
