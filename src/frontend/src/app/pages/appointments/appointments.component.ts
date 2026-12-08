@@ -13,6 +13,7 @@ import { Observable } from 'rxjs';
 import { SlotsService } from '../../core/services/slots.service';
 
 import { isEnhancedUser } from '../../core/routing/home-route';
+import { readEnhancedRole, type EnhancedRole } from '../../core/routing/enhanced-role';
 import { AuthService } from '../../core/services/auth.service';
 import { ProviderHomeService } from '../../core/services/home-provider.service';
 import { Appointment } from '../../core/models/appointment';
@@ -86,10 +87,16 @@ export class AppointmentsComponent implements OnInit {
       .sort((a, b) => Date.parse(a.startDateTime) - Date.parse(b.startDateTime));
   }
 
-  get enhancedRoles(): readonly ('client' | 'provider')[] {
-    if (this.isEnhanced) return ['client', 'provider'];
-    if (this.isProvider) return ['provider'];
-    return ['client'];
+  /** Active lens for this page: enhanced users follow the header role switcher. */
+  get activeRole(): EnhancedRole {
+    const user = this.auth.getCurrentUser();
+    if (this.isEnhanced && user) return readEnhancedRole(user);
+    if (this.isProvider) return 'provider';
+    return 'client';
+  }
+
+  get enhancedRoles(): readonly EnhancedRole[] {
+    return [this.activeRole];
   }
   private readonly finishedPageSize = 5;
   private readonly finishedVisible = {
@@ -173,8 +180,9 @@ export class AppointmentsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    if (!this.isProvider || this.isEnhanced) this.load();
-    if (this.isProvider) this.loadProviderAppointments();
+    // Enhanced accounts preload both lenses so a header role switch can stay on this tab.
+    if (this.activeRole === 'client' || this.isEnhanced) this.load();
+    if (this.activeRole === 'provider' || this.isEnhanced) this.loadProviderAppointments();
   }
 
   load(): void {

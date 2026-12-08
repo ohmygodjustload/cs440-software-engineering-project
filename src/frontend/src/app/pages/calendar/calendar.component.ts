@@ -14,6 +14,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Subject, catchError, forkJoin, of, switchMap, tap} from 'rxjs';
 import {CalendarItem} from '../../core/models/calendar-item';
 import {CALENDAR_VIEWS} from '../../core/models/user-settings';
+import {isEnhancedUser} from '../../core/routing/home-route';
 import {AuthService} from '../../core/services/auth.service';
 import {CalendarService} from '../../core/services/calendar.service';
 import {CalendarViewId, CalendarViewService, DEFAULT_CALENDAR_VIEW} from '../../core/services/calendar-view.service';
@@ -33,6 +34,8 @@ interface CalendarDay {
   date: Date;
   isCurrentMonth: boolean;
   isToday: boolean;
+  /** True when the calendar day is before today (local midnight). */
+  isPast: boolean;
   items: CalendarItem[];
 }
 
@@ -108,6 +111,14 @@ export class CalendarComponent implements OnInit {
     return this.view === 'day' ? 'Next day' : this.view === 'week' ? 'Next week' : 'Next month';
   }
 
+  /** Shared calendar note for enhanced accounts; simple lede for single-role users. */
+  get pageLede(): string {
+    if (isEnhancedUser(this.authService.getCurrentUser())) {
+      return 'Client bookings and provider appointments share this calendar — the same view in either role.';
+    }
+    return 'Plan around appointments and upcoming events.';
+  }
+
   ngOnInit(): void {
     const user = this.authService.getCurrentUser();
     this.view = this.calendarViewService.getView(user?.id);
@@ -153,6 +164,15 @@ export class CalendarComponent implements OnInit {
     const category = this.categoryToken(item);
     const state = this.stateToken(item);
     return `${category.label}. ${state.label}. ${item.title}.`;
+  }
+
+  /** Agenda/day rows: mute items whose calendar day has already ended. */
+  isPastItem(item: CalendarItem): boolean {
+    const start = new Date(item.startDateTime);
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const itemDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    return itemDay.getTime() < startOfToday.getTime();
   }
 
   previousMonth(): void {
@@ -232,13 +252,16 @@ export class CalendarComponent implements OnInit {
       from = new Date(year, month, 1 - new Date(year, month, 1).getDay());
     }
     const count = this.visibleDayCount();
-    const today = new Date().toDateString();
+    const now = new Date();
+    const todayKey = now.toDateString();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     this.days = Array.from({length: count}, (_, index) => {
       const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + index);
       return {
         date,
         isCurrentMonth: date.getMonth() === month,
-        isToday: date.toDateString() === today,
+        isToday: date.toDateString() === todayKey,
+        isPast: date.getTime() < startOfToday,
         items: []
       };
     });

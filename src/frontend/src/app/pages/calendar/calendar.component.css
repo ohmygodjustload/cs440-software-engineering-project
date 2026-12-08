@@ -1,27 +1,25 @@
 :host { 
   display: block; 
-  padding-top: 24px;
-  color: #344b48; 
+  color: var(--page-ink); 
 }
 
 .calendar-page { 
-  max-width: 960px; 
+  max-width: var(--page-shell-max); 
   margin: 0 auto; 
-  padding: 32px 24px 56px; 
-  background: #faf9f6; 
-  border-radius: 24px; 
+  padding: var(--page-shell-padding); 
+  background: transparent; 
 }
 
 h1 { 
   margin: 0; 
-  font-size: 30px; 
-  font-weight: 500; 
-  letter-spacing: -.8px; 
+  font-size: var(--page-title-size); 
+  font-weight: var(--page-title-weight); 
+  letter-spacing: var(--page-title-tracking); 
 }
 
 header p { 
-  margin: 6px 0 20px; 
-  font-size: 13px; 
+  margin: 10px 0 24px; 
+  font-size: var(--page-lede-size); 
 }
 
 .calendar-toolbar { 
@@ -176,8 +174,78 @@ button:focus-visible {
 }
 
 .calendar-day { 
+  position: relative;
   min-height: 78px; 
   padding: 8px 4px; 
+  transition: background-color .15s;
+}
+
+/* Past days: soft wash over the cell so every card reads as historical
+   without stripping status/category color. */
+.calendar-day.is-past {
+  background:
+    linear-gradient(180deg, rgb(52 75 72 / 4%), rgb(52 75 72 / 7%)),
+    #f4f6f5;
+}
+
+.calendar-day.is-past.outside-month {
+  background:
+    linear-gradient(180deg, rgb(52 75 72 / 3%), rgb(52 75 72 / 5%)),
+    #f7f8f7;
+}
+
+.calendar-day.is-past::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    transparent 0%,
+    transparent 62%,
+    rgb(52 75 72 / 5%) 100%
+  );
+}
+
+.calendar-day.is-past > * {
+  position: relative;
+  z-index: 1;
+}
+
+.calendar-day.is-past .day-number:not(.is-today) {
+  color: #8b9591;
+}
+
+.calendar-day.is-past app-calendar-event {
+  opacity: .72;
+}
+
+.calendar-agenda__item.is-past app-calendar-event {
+  opacity: .72;
+}
+
+.calendar-agenda__item.is-past {
+  position: relative;
+}
+
+.calendar-agenda__item.is-past::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: 8px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgb(52 75 72 / 4%),
+    transparent 40%
+  );
+}
+
+.calendar-agenda__item.is-past > * {
+  position: relative;
+  z-index: 1;
 }
 
 .calendar-day + .calendar-day,
@@ -222,16 +290,12 @@ app-calendar-event {
 }
 
 @media (max-width: 600px) {
-  :host {
-    padding-top: 12px;
-  }
-
   .calendar-page { 
-    padding: 18px 4px 28px; 
+    padding: 20px 16px 56px; 
   }
 
   h1 { 
-    font-size: 26px; 
+    font-size: 28px; 
   }
 
   .calendar-toolbar { 

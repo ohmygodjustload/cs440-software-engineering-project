@@ -1,4 +1,5 @@
 import { AccountTypeComponent } from './account-type.component';
+import { NotificationDeliveryComponent } from './notification-delivery.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import {
@@ -49,7 +50,7 @@ export function phoneValidator(): ValidatorFn {
 }
 @Component({
   selector: 'app-settings',
-  imports: [CommonModule, ReactiveFormsModule, LoadingComponent, AccountTypeComponent],
+  imports: [CommonModule, ReactiveFormsModule, LoadingComponent, AccountTypeComponent, NotificationDeliveryComponent],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css'
 })

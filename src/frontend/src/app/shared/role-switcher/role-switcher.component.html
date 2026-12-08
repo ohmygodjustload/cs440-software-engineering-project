@@ -1,0 +1,20 @@
+<div class="role-switcher" role="group" aria-label="Active account role">
+  <button type="button" class="role-switcher__option role-switcher__option--client"
+    [class.role-switcher__option--active]="activeRole === 'client'"
+    [attr.aria-pressed]="activeRole === 'client'"
+    (click)="select('client')">
+    <svg class="role-switcher__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/>
+    </svg>
+    <span>Client</span>
+  </button>
+  <button type="button" class="role-switcher__option role-switcher__option--provider"
+    [class.role-switcher__option--active]="activeRole === 'provider'"
+    [attr.aria-pressed]="activeRole === 'provider'"
+    (click)="select('provider')">
+    <svg class="role-switcher__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7m-11 0h14a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1Zm-1 5h16M10 12v2h4v-2"/>
+    </svg>
+    <span>Provider</span>
+  </button>
+</div>

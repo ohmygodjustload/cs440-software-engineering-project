@@ -8,7 +8,7 @@
  */
 
 import { HttpClient } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, HostBinding, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NavigationCancel,
@@ -40,6 +40,14 @@ import { AuthService } from './core/services/auth.service';
 import { ToastService } from './core/services/toast.service';
 import { NotificationPopupComponent } from './shared/notification-popup/notification-popup.component';
 import { NotificationsService } from './core/services/notifications.service';
+import { RoleSwitcherComponent } from './shared/role-switcher/role-switcher.component';
+import {
+  EnhancedRole,
+  homeForRole,
+  readEnhancedRole,
+  roleForPath,
+  saveEnhancedRole
+} from './core/routing/enhanced-role';
 
 /** A destination shown in the main navigation. */
 interface NavLink {
@@ -75,12 +83,18 @@ const PROVIDER_NAV: readonly NavLink[] = [
   { label: 'Settings', path: '/settings' }
 ];
 
-const ENHANCED_NAV: readonly NavLink[] = [
-  { label: 'Home', path: '/enhanced-home' },
+const ENHANCED_CLIENT_NAV: readonly NavLink[] = [
+  { label: 'Home', path: '/home' },
   { label: 'Calendar', path: '/calendar' },
   { label: 'Appointments', path: '/appointments' },
-  { label: 'Book appointment', path: '/book-appointment' },
-  { label: 'Create appointment', path: '/create-slots' },
+  { label: 'Notifications', path: '/notifications' },
+  { label: 'Statistics', path: '/statistics' },
+  { label: 'Settings', path: '/settings' }
+];
+const ENHANCED_PROVIDER_NAV: readonly NavLink[] = [
+  { label: 'Home', path: '/home-provider' },
+  { label: 'Calendar', path: '/calendar' },
+  { label: 'Appointments', path: '/appointments' },
   { label: 'Notifications', path: '/notifications' },
   { label: 'Statistics', path: '/statistics' },
   { label: 'Settings', path: '/settings' }
@@ -88,7 +102,13 @@ const ENHANCED_NAV: readonly NavLink[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationPopupComponent],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    NotificationPopupComponent,
+    RoleSwitcherComponent
+  ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
@@ -98,6 +118,9 @@ export class AppComponent {
   private readonly notificationsService = inject(NotificationsService);
   private readonly seenNotificationIds = new Set<string>();
   private suppressNextNotificationToast = true;
+  private enhancedRoleUserId: string | null = null;
+  private selectedEnhancedRole: EnhancedRole = 'client';
+  private pendingEnhancedRole: EnhancedRole | null = null;
 
   /** The most recently polled notification state for the signed-in user. */
   private notifications: ReadonlyArray<UnreadItem> = [];
@@ -135,6 +158,7 @@ export class AppComponent {
         event instanceof NavigationError ||
         event instanceof NavigationSkipped
       ) {
+        this.pendingEnhancedRole = null;
         this.endRouteFade();
       }
     });
@@ -206,8 +230,38 @@ export class AppComponent {
       : 'BAAAM Scheduling System';
   }
 
-  get isProviderWorkspace(): boolean {
-    return !!this.signedInUser?.isServiceProvider && !this.signedInUser?.isAdmin;
+  get showsRoleSwitcher(): boolean {
+    return isEnhancedUser(this.signedInUser);
+  }
+
+  /** Continuous role wash on the shell so header and page share one surface (no hairline seam). */
+  @HostBinding('class.app-shell--client')
+  get hostShellClient(): boolean {
+    return this.showsRoleSwitcher && this.activeEnhancedRole === 'client';
+  }
+
+  @HostBinding('class.app-shell--provider')
+  get hostShellProvider(): boolean {
+    return this.showsRoleSwitcher && this.activeEnhancedRole === 'provider';
+  }
+
+  get activeEnhancedRole(): EnhancedRole {
+    const user = this.signedInUser;
+    if (!user || !isEnhancedUser(user)) {
+      return user?.isServiceProvider && !user.isAdmin ? 'provider' : 'client';
+    }
+
+    if (this.enhancedRoleUserId !== user.id) {
+      this.enhancedRoleUserId = user.id;
+      this.selectedEnhancedRole = readEnhancedRole(user);
+    }
+
+    const routeRole = this.pendingEnhancedRole ? null : roleForPath(this.currentPath);
+    if (routeRole && routeRole !== this.selectedEnhancedRole) {
+      this.selectedEnhancedRole = routeRole;
+      saveEnhancedRole(user, routeRole);
+    }
+    return this.selectedEnhancedRole;
   }
 
   /** Role-aware navigation: the admin, provider, and client menus differ per app.routes.ts. */
@@ -219,7 +273,9 @@ export class AppComponent {
     }
 
     if (isEnhancedUser(user)) {
-      return ENHANCED_NAV;
+      return this.activeEnhancedRole === 'provider'
+        ? ENHANCED_PROVIDER_NAV
+        : ENHANCED_CLIENT_NAV;
     }
 
     if (user?.isServiceProvider) {
@@ -227,6 +283,26 @@ export class AppComponent {
     }
 
     return CLIENT_NAV;
+  }
+
+  switchEnhancedRole(role: EnhancedRole): void {
+    const user = this.signedInUser;
+    if (!user || !isEnhancedUser(user) || role === this.activeEnhancedRole) return;
+
+    this.selectedEnhancedRole = role;
+    this.pendingEnhancedRole = role;
+    this.enhancedRoleUserId = user.id;
+    saveEnhancedRole(user, role);
+
+    // Only leave when this page belongs to the other role (home / book / create-slots).
+    const pathRole = roleForPath(this.currentPath);
+    if (pathRole !== null && pathRole !== role) {
+      void this.router.navigateByUrl(homeForRole(role));
+      return;
+    }
+
+    // Shared tabs (calendar, appointments, …): stay put; shell + page read the new role.
+    this.pendingEnhancedRole = null;
   }
 
   get usesFullPageLayout(): boolean {

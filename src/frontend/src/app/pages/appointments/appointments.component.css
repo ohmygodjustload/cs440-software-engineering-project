@@ -4,14 +4,14 @@
   --appointments-soft: #e0dcd1;
 
   display: block;
-  background: var(--appointments-paper);
+  background: transparent;
   color: var(--appointments-ink);
 }
 
 .overview {
-  max-width: 985px;
+  max-width: var(--page-shell-max);
   margin: 0 auto;
-  padding: 12px 24px 80px;
+  padding: var(--page-shell-padding);
 }
 
 .page-header,
@@ -24,9 +24,9 @@
 
 h1 {
   margin: 0;
-  font-size: 32px;
-  font-weight: 500;
-  letter-spacing: -0.6px;
+  font-size: var(--page-title-size);
+  font-weight: var(--page-title-weight);
+  letter-spacing: var(--page-title-tracking);
 }
 
 h2 {

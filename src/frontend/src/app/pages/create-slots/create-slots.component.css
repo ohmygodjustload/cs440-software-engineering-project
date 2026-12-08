@@ -8,21 +8,22 @@
 }
 
 .slot-page {
-  max-width: 980px;
-  margin: 24px auto;
-  padding: 36px 48px;
-  border-radius: 28px;
-  background: #f7f5f1;
+  max-width: var(--page-shell-max);
+  margin: 0 auto;
+  padding: var(--page-shell-padding);
+  background: transparent;
 }
 
 h1 {
-  margin: 0 0 10px;
-  font-size: 28px;
-  font-weight: 500;
+  margin: 0;
+  font-size: var(--page-title-size);
+  font-weight: var(--page-title-weight);
+  letter-spacing: var(--page-title-tracking);
 }
 
 header p {
-  margin-bottom: 30px;
+  margin: 10px 0 24px;
+  font-size: var(--page-lede-size);
 }
 
 h2, label {
@@ -291,8 +292,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 @media (max-width: 650px) {
   .slot-page {
-    margin: 12px;
-    padding: 24px 18px;
+    padding: 20px 16px 56px;
   }
   .form-grid {
     grid-template-columns: 1fr;
