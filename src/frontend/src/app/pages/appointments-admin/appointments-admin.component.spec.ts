@@ -41,7 +41,7 @@ describe('AppointmentsAdminComponent', () => {
         location: 'Spa', notes: null, status: 'Canceled'
       }
     ]);
-    http.expectOne('/api/admin/accounts').flush([
+    http.expectOne('/api/admin/accounts?includeInactive=true').flush([
       {
         id: 'u1', firstName: 'Alex', lastName: 'Client', username: 'alex',
         isClient: true, isServiceProvider: false, isAdmin: false
@@ -85,7 +85,7 @@ describe('AppointmentsAdminComponent', () => {
         location: 'Studio', notes: null, status: 'Available'
       }
     ]);
-    http.expectOne('/api/admin/accounts').flush([
+    http.expectOne('/api/admin/accounts?includeInactive=true').flush([
       { id: 'u1', firstName: 'Alex', lastName: 'Client', username: 'alex', isClient: true, isServiceProvider: false, isAdmin: false }
     ]);
 
@@ -99,7 +99,7 @@ describe('AppointmentsAdminComponent', () => {
       { id: '1', title: 'Physical', category: 'Medical', startDateTime: '2026-10-30T10:00:00Z', endDateTime: '2026-10-30T11:00:00Z', providerId: 'p1', providerName: 'Priya Nair', userId: 'u1', location: 'Clinic', notes: null, status: 'Booked' },
       { id: '2', title: 'Yoga', category: 'Fitness', startDateTime: '2026-10-30T12:00:00Z', endDateTime: '2026-10-30T13:00:00Z', providerId: 'p2', providerName: 'Elena Rossi', userId: null, location: 'Studio', notes: null, status: 'Available' }
     ]);
-    http.expectOne('/api/admin/accounts').flush([
+    http.expectOne('/api/admin/accounts?includeInactive=true').flush([
       { id: 'u1', firstName: 'Alex', lastName: 'Client', username: 'alex', isClient: true, isServiceProvider: false, isAdmin: false }
     ]);
 
@@ -113,7 +113,7 @@ describe('AppointmentsAdminComponent', () => {
       { id: '1', title: 'Physical', category: 'Medical', startDateTime: '2026-10-30T10:00:00Z', endDateTime: '2026-10-30T11:00:00Z', providerId: 'p1', providerName: 'Elena Rossi', userId: 'u1', location: 'Clinic', notes: null, status: 'Booked' },
       { id: '2', title: 'Yoga', category: 'Fitness', startDateTime: '2026-10-30T12:00:00Z', endDateTime: '2026-10-30T13:00:00Z', providerId: 'p2', providerName: 'Alex Client', userId: null, location: 'Studio', notes: null, status: 'Available' }
     ]);
-    http.expectOne('/api/admin/accounts').flush([
+    http.expectOne('/api/admin/accounts?includeInactive=true').flush([
       { id: 'u1', firstName: 'Alex', lastName: 'Client', username: 'alex', isClient: true, isServiceProvider: false, isAdmin: false }
     ]);
 
@@ -131,7 +131,7 @@ describe('AppointmentsAdminComponent', () => {
       { id: '1', title: 'Physical', category: 'Medical', startDateTime: '2026-10-30T10:00:00Z', endDateTime: '2026-10-30T11:00:00Z', providerId: 'p1', providerName: 'Priya Nair', userId: 'u1', location: 'Clinic', notes: null, status: 'Booked' },
       { id: '2', title: 'Yoga', category: 'Fitness', startDateTime: '2026-10-30T12:00:00Z', endDateTime: '2026-10-30T13:00:00Z', providerId: 'p2', providerName: 'Elena Rossi', userId: null, location: 'Studio', notes: null, status: 'Available' }
     ]);
-    http.expectOne('/api/admin/accounts').flush([
+    http.expectOne('/api/admin/accounts?includeInactive=true').flush([
       { id: 'u1', firstName: 'Alex', lastName: 'Client', username: 'alex', isClient: true, isServiceProvider: false, isAdmin: false }
     ]);
 
