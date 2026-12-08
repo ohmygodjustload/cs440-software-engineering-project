@@ -182,8 +182,8 @@ public class AccountDeactivationTests
             setup.Controller.Deactivate(setup.Client.Id));
 
         var notification = Assert.Single(
-            setup.Notifications.GetAll(setup.Provider.Id)
-                .Where(item => item.AppointmentId == booking.Id));
+            setup.Notifications.GetAll(setup.Provider.Id),
+            item => item.AppointmentId == booking.Id);
 
         Assert.Contains("Jane Doe", notification.Reason ?? "");
         Assert.Contains(
