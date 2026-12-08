@@ -573,8 +573,8 @@ describe('AppComponent with native view transitions', () => {
     expect(component.title).toBe('BAAAM / ENHANCED');
   });
 
-  it('should render the help button for signed-in users pointing to the help PDF in a new tab', () => {
-    authService.getCurrentUser.and.returnValue({
+  describe('help button', () => {
+    const baseUser = {
       id: 'user-id',
       firstName: 'Jane',
       lastName: 'Porter',
@@ -582,27 +582,49 @@ describe('AppComponent with native view transitions', () => {
       isClient: true,
       isServiceProvider: false,
       isAdmin: false
+    };
+
+    it('should not render the help button when signed out', () => {
+      authService.getCurrentUser.and.returnValue(null);
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      const helpLink = fixture.nativeElement.querySelector('.app-account__help');
+
+      expect(helpLink).toBeNull();
     });
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
 
-    const helpLink = fixture.nativeElement.querySelector('.app-account__help') as HTMLAnchorElement | null;
-    const href = helpLink?.getAttribute('href') ?? '';
+    it('should render the help button with icon, label, and new-tab PDF link for signed-in users', () => {
+      authService.getCurrentUser.and.returnValue(baseUser);
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
 
-    expect(helpLink).not.toBeNull();
-    expect(helpLink?.textContent?.trim()).toBe('?');
-    expect(href === 'assets/help.pdf' || href.startsWith('data:application/pdf;base64,')).toBeTrue();
-    expect(helpLink?.getAttribute('target')).toBe('_blank');
-  });
+      const helpLink = fixture.nativeElement.querySelector(
+        '.app-account__help'
+      ) as HTMLAnchorElement | null;
 
-  it('should not render the help button when signed out', () => {
-    authService.getCurrentUser.and.returnValue(null);
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
+      expect(helpLink).not.toBeNull();
+      expect(helpLink?.querySelector('svg.app-account__help-icon')).not.toBeNull();
+      expect(helpLink?.textContent).toContain('Help');
+      expect(helpLink?.getAttribute('aria-label')).toBe('Open help documentation');
+      expect(helpLink?.getAttribute('href')).toContain('data:application/pdf;base64,');
+      expect(helpLink?.getAttribute('target')).toBe('_blank');
+      expect(helpLink?.getAttribute('rel')).toBe('noopener noreferrer');
+    });
 
-    const helpLink = fixture.nativeElement.querySelector('.app-account__help');
+    it('should render the help button for service providers and admins as well', () => {
+      for (const roleOverrides of [
+        { isClient: false, isServiceProvider: true, isAdmin: false },
+        { isClient: false, isServiceProvider: false, isAdmin: true }
+      ]) {
+        authService.getCurrentUser.and.returnValue({ ...baseUser, ...roleOverrides });
+        const fixture = TestBed.createComponent(AppComponent);
+        fixture.detectChanges();
 
-    expect(helpLink).toBeNull();
+        const helpLink = fixture.nativeElement.querySelector('.app-account__help');
+        expect(helpLink).not.toBeNull();
+      }
+    });
   });
 
 

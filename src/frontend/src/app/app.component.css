@@ -149,26 +149,60 @@
 }
 
 .app-account__help {
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 
-  width: 34px;
   height: 34px;
+  min-width: 34px;
+  padding: 0 7px;
 
-  border: 1px solid #dedbd2;
+  border: 2px solid #243634;
   border-radius: 999px;
   background: #faf9f6;
-  color: #344b48;
+  color: #1f2f2d;
 
-  font-weight: 500;
   line-height: 1;
   text-decoration: none;
+  overflow: hidden;
 
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    padding 220ms ease;
 }
 
-.app-account__help:hover {
+.app-account__help-icon {
+  display: block;
+  flex-shrink: 0;
+  color: #1f2f2d;
+}
+
+.app-account__help-label {
+  max-width: 0;
+  opacity: 0;
+  font-weight: 600;
+  color: #1f2f2d;
+  white-space: nowrap;
+
+  transition:
+    max-width 220ms ease,
+    opacity 180ms ease,
+    margin-left 220ms ease;
+}
+
+.app-account__help:hover,
+.app-account__help:focus-visible {
   background: #f0efea;
+  border-color: #1f2f2d;
+  padding: 0 13px;
+}
+
+.app-account__help:hover .app-account__help-label,
+.app-account__help:focus-visible .app-account__help-label {
+  max-width: 48px;
+  opacity: 1;
+  margin-left: 6px;
 }
 
 .app-account__help:focus-visible {
