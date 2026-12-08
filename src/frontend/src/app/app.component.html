@@ -37,6 +37,32 @@
 
   @if (signedInUser) {
     <div class="app-account" aria-label="Signed-in account">
+      <a
+        class="app-account__help"
+        href="docs/BAAAM-UserManual.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open help documentation"
+      >
+        <svg
+          class="app-account__help-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M8.75 9.25C8.75 7.2 10.2 5.75 12.2 5.75C14.15 5.75 15.5 7.05 15.5 8.95C15.5 10.45 14.65 11.35 13.35 12.2C12.4 12.8 12.05 13.35 12.05 14.55V15.1"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="butt"
+            stroke-linejoin="miter"
+          />
+          <rect x="10.8" y="16.9" width="2.5" height="2.5" fill="currentColor" />
+        </svg>
+        <span class="app-account__help-label">Help</span>
+      </a>
       <span class="app-account__initials" aria-hidden="true">{{ accountInitials }}</span>
       <span class="app-account__name">{{ accountDisplayName }}</span>
       <button class="app-account__signout" type="button" (click)="signOut()">Sign out</button>
