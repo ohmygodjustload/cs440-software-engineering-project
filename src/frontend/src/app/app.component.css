@@ -148,6 +148,34 @@
   font-size: 13px;
 }
 
+.app-account__help {
+  display: grid;
+  place-items: center;
+
+  width: 34px;
+  height: 34px;
+
+  border: 1px solid #dedbd2;
+  border-radius: 999px;
+  background: #faf9f6;
+  color: #344b48;
+
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.app-account__help:hover {
+  background: #f0efea;
+}
+
+.app-account__help:focus-visible {
+  outline: 2px solid #344b48;
+  outline-offset: 3px;
+}
+
 .app-account__initials {
   display: grid;
   place-items: center;

@@ -572,4 +572,38 @@ describe('AppComponent with native view transitions', () => {
     expect(paths).toContain('/create-slots');
     expect(component.title).toBe('BAAAM / ENHANCED');
   });
+
+  it('should render the help button for signed-in users pointing to the help PDF in a new tab', () => {
+    authService.getCurrentUser.and.returnValue({
+      id: 'user-id',
+      firstName: 'Jane',
+      lastName: 'Porter',
+      username: 'JanePorter123',
+      isClient: true,
+      isServiceProvider: false,
+      isAdmin: false
+    });
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    const helpLink = fixture.nativeElement.querySelector('.app-account__help') as HTMLAnchorElement | null;
+    const href = helpLink?.getAttribute('href') ?? '';
+
+    expect(helpLink).not.toBeNull();
+    expect(helpLink?.textContent?.trim()).toBe('?');
+    expect(href === 'assets/help.pdf' || href.startsWith('data:application/pdf;base64,')).toBeTrue();
+    expect(helpLink?.getAttribute('target')).toBe('_blank');
+  });
+
+  it('should not render the help button when signed out', () => {
+    authService.getCurrentUser.and.returnValue(null);
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    const helpLink = fixture.nativeElement.querySelector('.app-account__help');
+
+    expect(helpLink).toBeNull();
+  });
+
+
 });

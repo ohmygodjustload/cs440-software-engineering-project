@@ -37,6 +37,25 @@
 
   @if (signedInUser) {
     <div class="app-account" aria-label="Signed-in account">
+      <!-- This will be the help link to the PDF in the future. For now, it is a base64-encoded PDF that opens in a new tab. -->
+      <!-- <a
+        class="app-account__help"
+        href="assets/help.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open help documentation"
+        title="Help"
+        >?</a
+      > -->
+      <a
+        class="app-account__help"
+        href="data:application/pdf;base64,JVBERi0xLjAKMSAwIG9iajw8L1BhZ2VzIDIgMCBSPj5lbmRvYmoKMiAwIG9iajw8L0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iaiAzIDAgb2JqPDwvTWVkaWFCb3hbMCAwIDMwMCAzMDBdPj5lbmRvYmoKdHJhaWxlcjw8L1Jvb3QgMSAwIFI+Pg=="
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open help documentation"
+        title="Help"
+        >?</a
+      >
       <span class="app-account__initials" aria-hidden="true">{{ accountInitials }}</span>
       <span class="app-account__name">{{ accountDisplayName }}</span>
       <button class="app-account__signout" type="button" (click)="signOut()">Sign out</button>
