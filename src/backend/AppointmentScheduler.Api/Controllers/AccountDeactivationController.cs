@@ -51,9 +51,14 @@ public sealed class AccountDeactivationController(
 
         var futureBookings = appointments.GetAll()
             .Where(item =>
-                item.UserId == id &&
                 item.Status == AppointmentStatus.Booked &&
                 item.StartDateTime > now)
+            .Where(item =>
+                item.UserId == id ||
+                (
+                    user.IsServiceProvider &&
+                    ResolveProviderUserId(item.ProviderId) == id
+                ))
             .ToList();
 
         // Resolve recipients before changing account or booking records.
@@ -61,7 +66,13 @@ public sealed class AccountDeactivationController(
 
         foreach (var booking in futureBookings)
         {
-            var recipient = ResolveProviderUserId(booking.ProviderId);
+            var isProviderBooking =
+                user.IsServiceProvider &&
+                ResolveProviderUserId(booking.ProviderId) == id;
+
+            var recipient = isProviderBooking
+                ? booking.UserId
+                : ResolveProviderUserId(booking.ProviderId);
 
             if (recipient is null)
             {
@@ -76,6 +87,8 @@ public sealed class AccountDeactivationController(
         if (user.IsActive)
         {
             user.IsActive = false;
+
+            user.IsTerminated = true;
 
             if (!users.Update(user))
                 return Conflict("The account could not be updated. Please retry.");
@@ -97,12 +110,19 @@ public sealed class AccountDeactivationController(
 
         var canceledCount = 0;
         var failedIds = new List<string>();
-        var clientName = $"{user.FirstName} {user.LastName}".Trim();
 
         foreach (var booking in futureBookings)
         {
             // Use the same store operation as a client cancellation.
-            if (!appointments.ReleaseBooking(booking.Id, user.Id))
+            var isProviderBooking =
+                user.IsServiceProvider &&
+                ResolveProviderUserId(booking.ProviderId) == id;
+
+            var succeeded = isProviderBooking
+                ? appointments.CancelBooked(booking.Id)
+                : appointments.ReleaseBooking(booking.Id, user.Id);
+
+            if (!succeeded)
             {
                 failedIds.Add(booking.Id);
                 continue;
@@ -119,9 +139,10 @@ public sealed class AccountDeactivationController(
             });
 
             var cancellationReason =
-                $"Client: {clientName}. " +
                 $"Appointment: {booking.StartDateTime:u}. " +
-                $"Account deactivated by an administrator.";
+                (isProviderBooking
+                    ? $"Provider {user.FirstName} {user.LastName}'s account was terminated."
+                    : $"Client {user.FirstName} {user.LastName}'s account was terminated.");
 
             notifications.OnBookingCancelled(
                 recipients[booking.Id],
@@ -134,6 +155,35 @@ public sealed class AccountDeactivationController(
             canceledCount++;
         }
 
+        if (user.IsServiceProvider)
+        {
+            var openSlots = appointments.GetAll()
+                .Where(item =>
+                    item.Status == AppointmentStatus.Available &&
+                    item.StartDateTime > now)
+                .Where(item =>
+                    ResolveProviderUserId(item.ProviderId) == user.Id)
+                .ToList();
+
+            foreach (var slot in openSlots)
+            {
+                if (!appointments.SoftDeleteSlot(slot.Id))
+                {
+                    failedIds.Add(slot.Id);
+                    continue;
+                }
+
+                audit.Add(new AppointmentAuditEntry
+                {
+                    AppointmentId = slot.Id,
+                    ChangedByUserId = adminId,
+                    Timestamp = now,
+                    Action = AppointmentAuditEntry.Cancelled,
+                    OldStatus = AppointmentStatus.Available,
+                    NewStatus = AppointmentStatus.Canceled
+                });
+            }
+        }
         if (failedIds.Count > 0)
         {
             return Conflict(new

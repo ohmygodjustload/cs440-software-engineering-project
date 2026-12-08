@@ -63,6 +63,7 @@ public sealed class MongoUserStore : IUserStore
             ["IsServiceProvider"] = user.IsServiceProvider,
             ["IsAdmin"] = user.IsAdmin,
             ["IsActive"] = user.IsActive,
+            ["IsTerminated"] = user.IsTerminated,
             ["PasswordHash"] = user.PasswordHash,
             ["ServiceTypes"] = new BsonArray(user.ServiceTypes.Select(value => value.ToString())),
             ["NotifyMedical"] = user.NotifyMedical,
@@ -98,6 +99,7 @@ public sealed class MongoUserStore : IUserStore
             ["IsServiceProvider"] = user.IsServiceProvider,
             ["IsAdmin"] = user.IsAdmin,
             ["IsActive"] = user.IsActive,
+            ["IsTerminated"] = user.IsTerminated,
             ["PasswordHash"] = string.IsNullOrWhiteSpace(user.PasswordHash)
                 ? ReadString(existing, "PasswordHash") ?? string.Empty
                 : user.PasswordHash,
@@ -140,6 +142,7 @@ public sealed class MongoUserStore : IUserStore
         Phone = ReadString(d, "Phone"),
         IsClient = ReadBool(d, "IsClient", "IsCustomer"),
         IsActive = ReadBool(d, "IsActive", fallback: true),
+        IsTerminated = ReadBool(d, "IsTerminated", fallback: false),
         IsServiceProvider = ReadBool(d, "IsServiceProvider", "IsProvider"),
         IsAdmin = ReadBool(d, "IsAdmin", "IsAdministrator"),
         ServiceTypes = ReadServiceTypes(d),
