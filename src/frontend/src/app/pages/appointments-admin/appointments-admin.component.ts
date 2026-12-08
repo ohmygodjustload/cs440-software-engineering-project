@@ -44,7 +44,7 @@ export class AppointmentsAdminComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadAppointments();
-    this.http.get<User[]>('/api/admin/accounts').subscribe({
+    this.http.get<User[]>('/api/admin/accounts?includeInactive=true').subscribe({
       next: (accounts) => {
         this.accounts = accounts ?? [];
         this.filterAppointments();
@@ -134,10 +134,9 @@ export class AppointmentsAdminComponent implements OnInit {
   }
 
   clientName(appointment: Appointment): string {
-    if (!appointment.userId) return 'Available slot';
+    if (!appointment.userId) return 'No client assigned';
     const client = this.accounts.find((account) => account.id === appointment.userId);
-    return client ? `${client.firstName} ${client.lastName}` : appointment.userId;
-  }
+    return client ? `${client.firstName} ${client.lastName}` : 'Client unavailable';  }
 
   formatDateTime(value: string): string {
     const date = new Date(value);

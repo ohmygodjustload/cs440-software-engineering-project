@@ -20,7 +20,7 @@ describe('AccountsComponent', () => {
 
   it('loads accounts and filters by search and type', () => {
     component.ngOnInit();
-    http.expectOne('/api/admin/accounts').flush([
+    http.expectOne('/api/admin/accounts?includeInactive=true').flush([
       { id: '1', firstName: 'Priya', lastName: 'Nair', username: 'priya', email: 'priya@example.com',
         isClient: true, isServiceProvider: false, isAdmin: false },
       { id: '2', firstName: 'Elena', lastName: 'Rossi', username: 'elena', email: 'elena@example.com',

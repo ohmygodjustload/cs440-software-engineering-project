@@ -38,6 +38,8 @@ public sealed class User
 
     public bool IsActive { get; set; } = true;
 
+    public bool IsTerminated { get; set; }
+
     public bool NotifyMedical { get; set; } = true;
 
     public bool NotifyBeauty { get; set; } = true;

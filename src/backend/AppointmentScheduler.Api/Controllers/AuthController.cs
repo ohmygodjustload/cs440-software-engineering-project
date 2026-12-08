@@ -178,8 +178,8 @@ public sealed class AuthController : ControllerBase
     /// means a rejected application does not leave a duplicate inactive user behind.
     /// </summary>
     /// <param name="request">
-    /// The provider's full application. <see cref="RegisterProviderRequest.Username"/> and
-    /// <see cref="RegisterProviderRequest.Password"/> authenticate the existing account; the remaining
+    /// The provider's full application. <c>Username</c> and
+    /// <c>Password</c> authenticate the existing account; the remaining
     /// fields update the profile that is snapshotted into the new request.
     /// </param>
     /// <returns>
@@ -272,6 +272,8 @@ public sealed class AuthController : ControllerBase
     /// </summary>
     private string GetInactiveAccountMessage(User user)
     {
+        if (user.IsTerminated)
+            return "Your account has been terminated.";
         if (user.IsServiceProvider)
         {
             var latest = _providerRequests.GetLatestByUserId(user.Id);
@@ -285,7 +287,7 @@ public sealed class AuthController : ControllerBase
             return "Your request is yet to be reviewed by an admin. Please try again later.";
         }
 
-        return "Account is pending approval.";
+        return "Your account has been terminated.";
     }
 
     private User BuildUser(RegisterUserRequest request) => new()

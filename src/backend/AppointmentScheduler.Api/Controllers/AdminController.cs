@@ -132,8 +132,9 @@ public sealed class AdminController(
         string search)
     {
         var clientIds = users.GetAll()
-            .Where(user => user.IsActive &&
-                $"{user.FirstName} {user.LastName}".Contains(search, StringComparison.OrdinalIgnoreCase))
+            .Where(user =>
+                $"{user.FirstName} {user.LastName} {user.Username}"
+                    .Contains(search, StringComparison.OrdinalIgnoreCase))
             .Select(user => user.Id)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -290,9 +291,17 @@ public sealed class AdminController(
                 .Select(ToActivityEntry)
                 .ToList();
 
-        return Ok(storedNotifications.Count > 0
-            ? storedNotifications.Take(Math.Clamp(limit, 1, 500)).ToList()
-            : activity.GetAll(limit));
+        var entries = storedNotifications.Count > 0
+            ? storedNotifications.Concat(
+                activity.GetAll(500).Where(entry =>
+                    entry.Action == "ACCOUNT_DEACTIVATED" ||
+                    entry.Action == "ACCOUNT_REACTIVATED"))
+            : activity.GetAll(500);
+
+        return Ok(entries
+            .OrderByDescending(entry => entry.Timestamp)
+            .Take(Math.Clamp(limit, 1, 500))
+            .ToList());
     }
 
     [HttpDelete("activity")]
