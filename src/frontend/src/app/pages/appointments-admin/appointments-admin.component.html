@@ -60,7 +60,7 @@
             [attr.aria-expanded]="isExpanded(appointment.id)">
             <span class="summary-title">{{ appointment.title }}</span>
             <span class="appointment-meta">
-              <span class="status-badge" [attr.data-status]="appointment.status">
+              <span class="status-badge" [attr.data-status]="appointment.status.toLowerCase()">
                 {{ appointment.status }}
               </span>
               <span>{{ appointment.category }}</span>

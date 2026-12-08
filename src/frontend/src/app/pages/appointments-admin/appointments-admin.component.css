@@ -450,6 +450,21 @@ select {
   color: #f7f5f1;
 }
 
+.status-badge[data-status='booked'] {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-badge[data-status='available'] {
+  background: #d9e6ed;
+  color: #212c2a;
+}
+
+.status-badge[data-status='canceled'] {
+  background: #f2dedc;
+  color: #9b3028;
+}
+
 @media (max-width: 650px) {
   .appointment-management {
     margin: 12px;
