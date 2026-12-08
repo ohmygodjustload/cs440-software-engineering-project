@@ -24,6 +24,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "BAAAM-UserManual.pdf",
+                "input": "../../docs",
+                "output": "/docs"
               }
             ],
             "styles": [
