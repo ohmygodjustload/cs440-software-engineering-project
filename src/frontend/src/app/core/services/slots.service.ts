@@ -112,7 +112,7 @@ export class SlotsService {
       location: draft.location,
       notes: draft.notes
     }).pipe(
-      tap((slot) => this.toast.showAppointmentCreated(slot.title, slot.startDateTime))
+      tap((slot) => this.toast.showAppointmentBooked(slot.title, slot.startDateTime))
     );
   }
 
