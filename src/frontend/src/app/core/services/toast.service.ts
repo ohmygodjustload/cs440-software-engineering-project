@@ -166,6 +166,16 @@ export class ToastService {
     });
   }
 
+  showAppointmentCreated(title: string, startDateTime?: string | null): string {
+    const when = formatWhen(startDateTime ?? undefined);
+    return this.show({
+      title: 'Appointment slot created',
+      message: [title?.trim() || 'Appointment', when].filter(Boolean).join(' · '),
+      variant: 'success',
+      actionUrl: '/appointments'
+    });
+  }
+
   /** Appointment edited / rescheduled. */
   showAppointmentModified(title: string, startDateTime?: string | null): string {
     const when = formatWhen(startDateTime ?? undefined);
