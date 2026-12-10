@@ -1,3 +1,10 @@
+/**
+ * role-switcher.component.ts — header control for dual-capability accounts.
+ *
+ * Purpose: presentational only. Emits the chosen client/provider lens; the shell
+ * persists it (`enhanced-role.ts`) and navigates. Live UX is one role at a time.
+ */
+
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { EnhancedRole } from '../../core/routing/enhanced-role';
 

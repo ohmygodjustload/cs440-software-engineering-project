@@ -1,3 +1,12 @@
+/**
+ * home-provider.component.ts — provider home at `/home-provider`.
+ *
+ * Purpose: upcoming bookings and open slots via ProviderHomeService / SlotsService.
+ * Editing or deleting a booked slot requires the same confirm flow as create-slots
+ * (HTTP 409 until the provider confirms client impact). Enhanced accounts reach
+ * this page when the header role switcher is on provider.
+ */
+
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
