@@ -12,6 +12,11 @@ using MongoDB.Driver;
 
 namespace AppointmentScheduler.Api.Controllers;
 
+/// <summary>
+/// Provider home bookings under <c>/api/provider-dashboard</c>.
+/// Ownership matches both legacy slots keyed by user id and Mongo slots keyed by
+/// <c>Provider._id</c> (or the deterministic hash used when Mongo is not configured).
+/// </summary>
 [ApiController]
 [Authorize(Roles = "ServiceProvider")]
 [Route("api/provider-dashboard")]

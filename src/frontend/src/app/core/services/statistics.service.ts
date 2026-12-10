@@ -1,3 +1,10 @@
+/**
+ * statistics.service.ts — history fetch for the Statistics page.
+ *
+ * Purpose: wraps `/api/statistics/appointments?role=`. `availableRoles` mirrors
+ * backend gating (no admins; client and/or provider when those flags are set).
+ */
+
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';

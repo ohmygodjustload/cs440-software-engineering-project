@@ -5,6 +5,7 @@ import { homeRoute, isEnhancedUser } from '../routing/home-route';
 import { homeForRole, readEnhancedRole } from '../routing/enhanced-role';
 import { AuthService } from '../services/auth.service';
 
+/** Requires a valid session; otherwise redirects to login with returnUrl. */
 export const authGuard: CanActivateFn = (_route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
@@ -54,6 +55,10 @@ export const nonAdminGuard: CanActivateFn = () => {
     : true;
 };
 
+/**
+ * Login/signup only: signed-in visitors are bounced to their role home
+ * (enhanced users use the stored lens, not `/enhanced-home`).
+ */
 export const guestGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
@@ -95,7 +100,11 @@ export const homeGuard: CanActivateFn = () => {
   return destination === '/home' ? true: router.createUrlTree([destination]);
 };
 
-  /** Both capabilities must already exist on the authentication account. */
+/**
+ * `/enhanced-home` is not a lasting destination: dual-role users are sent to the
+ * active lens home; everyone else goes to `homeRoute`. Both client and provider
+ * capabilities must already exist on the account for the enhanced path to apply.
+ */
 export const enhancedGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
@@ -104,4 +113,4 @@ export const enhancedGuard: CanActivateFn = () => {
     return router.createUrlTree([homeForRole(readEnhancedRole(user))]);
   }
   return router.createUrlTree([homeRoute(user)]);
-}
+};

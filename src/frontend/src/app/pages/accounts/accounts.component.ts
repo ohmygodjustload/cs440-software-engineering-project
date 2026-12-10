@@ -1,3 +1,10 @@
+/**
+ * accounts.component.ts — admin account directory at `/accounts`.
+ *
+ * Purpose: search/list accounts via `/api/admin/accounts` and terminate non-admin
+ * accounts through `/api/admin/accounts/{id}/deactivate` (cancels future bookings).
+ */
+
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';

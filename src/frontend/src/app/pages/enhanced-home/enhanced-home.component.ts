@@ -1,3 +1,11 @@
+/**
+ * enhanced-home.component.ts — transitional dual-role overview.
+ *
+ * Purpose: shows client and provider summaries side by side. In normal navigation
+ * `enhancedGuard` redirects dual-role users to the active lens home; this page remains
+ * for direct/deep links and tests that need both lenses visible.
+ */
+
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

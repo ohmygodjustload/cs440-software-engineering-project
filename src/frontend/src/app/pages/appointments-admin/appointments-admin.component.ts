@@ -1,3 +1,11 @@
+/**
+ * appointments-admin.component.ts — admin appointment search at `/appointments-admin`.
+ *
+ * Purpose: lists all appointments (including soft-deleted as Canceled) from
+ * `/api/admin/appointments`. `searchBy` scopes the query so shared names do not
+ * clash across client, provider, and title fields.
+ */
+
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';

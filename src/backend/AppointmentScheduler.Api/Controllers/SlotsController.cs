@@ -8,6 +8,13 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace AppointmentScheduler.Api.Controllers;
 
+/// <summary>
+/// Provider and client slot lifecycle under <c>/api/slots</c>.
+/// An open slot is an <see cref="Appointment"/> with status <c>Available</c> and no <c>UserId</c>;
+/// booking sets the client and moves status to <c>Booked</c>. Mutations that affect a booked
+/// appointment require an explicit <c>confirm</c> body (HTTP 409 otherwise) so the UI can warn
+/// about client impact. Public browse is anonymous; create/update/delete/mine require an approved provider.
+/// </summary>
 [ApiController]
 [Route("api/slots")]
 public sealed class SlotsController(
@@ -220,6 +227,10 @@ public sealed class SlotsController(
         return booked is null ? Conflict("Slot is no longer available.") : Ok(Describe(booked, type, provider));
     }
 
+    /// <summary>
+    /// Edits an owned slot. Available slots accept type/time/notes changes; booked slots only
+    /// reschedule (same duration) after <c>confirm</c>, and refuse appointment-type changes.
+    /// </summary>
     [HttpPut("{id}")]
     public ActionResult<Appointment> Update(string id, [FromBody] UpdateSlotDto dto)
     {
@@ -238,6 +249,10 @@ public sealed class SlotsController(
         return UpdateAvailable(existing, provider, dto);
     }
 
+    /// <summary>
+    /// Soft-deletes an Available slot, or cancels a Booked appointment after <c>confirm</c>
+    /// (no replacement open slot is created — contrast client-side <c>ReleaseBooking</c>).
+    /// </summary>
     [HttpDelete("{id}")]
     public IActionResult Delete(
         string id,

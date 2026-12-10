@@ -1,3 +1,12 @@
+/**
+ * enhanced-role.ts — active client/provider lens for dual-capability accounts.
+ *
+ * Purpose: enhanced users keep both roles on one JWT; the header switcher stores the
+ * active lens in localStorage. `roleForPath` marks routes that belong to only one lens
+ * so switching roles can stay on shared tabs (calendar, settings) and only redirect
+ * when the current path is role-exclusive.
+ */
+
 import { User } from '../models/user';
 
 export type EnhancedRole = 'client' | 'provider';
@@ -21,6 +30,7 @@ export function saveEnhancedRole(user: Pick<User, 'id'>, role: EnhancedRole): vo
   }
 }
 
+/** Returns the exclusive role for a path, or null when the route is shared. */
 export function roleForPath(path: string): EnhancedRole | null {
   if (['/home', '/book-appointment'].includes(path)) return 'client';
   if (['/home-provider', '/provider-schedule', '/create-slots'].includes(path)) return 'provider';

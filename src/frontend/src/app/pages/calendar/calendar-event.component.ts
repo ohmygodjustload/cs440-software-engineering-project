@@ -1,3 +1,11 @@
+/**
+ * calendar-event.component.ts — one calendar card.
+ *
+ * Purpose: renders title/time plus category and status pills from visual tokens.
+ * Compact mode (month/week cells) shows a hover detail; `accessibleLabel` carries
+ * the spoken category + state + title for screen readers.
+ */
+
 import {CommonModule} from '@angular/common';
 import {Component, Input} from '@angular/core';
 import {CalendarItem} from '../../core/models/calendar-item';

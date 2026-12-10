@@ -287,6 +287,7 @@ export class CalendarComponent implements OnInit {
     return Math.ceil((firstDayOfMonth.getDay() + new Date(year, month + 1, 0).getDate()) / 7) * 7;
   }
 
+  /** Maps API status + ownership into the visual token set (booked / open / canceled variants). */
   private stateOf(item: CalendarItem): CalendarVisualState {
     if (item.status === 'Available') return 'open_slot';
     if (item.status !== 'Canceled') return 'booked';
@@ -295,6 +296,11 @@ export class CalendarComponent implements OnInit {
       : 'canceled_booking';
   }
 
+  /**
+   * Whether this row is the user's client booking or a provider-owned slot/booking.
+   * Used so canceled provider capacity gets the hatched "Slot Canceled" treatment
+   * instead of a client "Canceled" booking style.
+   */
   private relationshipOf(item: CalendarItem): CalendarRelationship {
     if (this.clientAppointmentIds.has(item.id)) return 'client-booking';
     if (this.providerAppointmentIds.has(item.id)) {
@@ -329,6 +335,11 @@ export class CalendarComponent implements OnInit {
       });
   }
 
+  /**
+   * Hides a canceled provider-slot ghost when an Available/Booked row already
+   * occupies the same start/end (e.g. after client cancel recreates capacity).
+   * Client-owned canceled bookings are kept so the user still sees history.
+   */
   private filterDuplicateCanceled(items: CalendarItem[]): CalendarItem[] {
     const activeSlotTimes = new Set(
       items
