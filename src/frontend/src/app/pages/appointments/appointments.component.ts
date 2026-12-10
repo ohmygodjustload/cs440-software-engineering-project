@@ -1,7 +1,9 @@
 /**
- * appointments.component.ts — client appointments page at "/appointments".
+ * appointments.component.ts — appointments page at `/appointments`.
  *
- * Lists upcoming Booked appointments with edit-note and cancel actions.
+ * Purpose: shared route for client bookings and provider schedule. Enhanced
+ * accounts follow the header role switcher (`activeRole`) so only one lens
+ * renders at a time; client cancel releases capacity, provider cancel does not.
  */
 
 import { DatePipe } from '@angular/common';

@@ -7,12 +7,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AppointmentScheduler.Api.Controllers;
 
-[ApiController]
-[Authorize]
-[Route("api/[controller]")]
 /// <summary>
 /// Manage appointments: list, retrieve, create, update and cancel (soft-delete).
 /// </summary>
+[ApiController]
+[Authorize]
+[Route("api/[controller]")]
 public sealed class AppointmentsController(
     IAppointmentStore store,
     IProviderStore? providerStore = null,

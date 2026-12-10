@@ -23,7 +23,8 @@ namespace AppointmentScheduler.Api.Stores;
 /// AppointmentType. When the AppointmentType FK dangles (current seed), the single
 /// live AppointmentType/Provider/User/Location docs are used as fallback so /db
 /// shows real provider + location data instead of blanks.
-/// READ-ONLY: no inserts/updates/deletes touch BAAAM data.
+/// Reads map the live team schema; slot/booking mutations (AddSlot, BookSlot, soft-delete,
+/// cancel/release) write through the same collection when Mongo is configured.
 /// </summary>
 public sealed class MongoAppointmentStore : IAppointmentStore
 {

@@ -4,6 +4,11 @@ using System.Linq;
 
 namespace AppointmentScheduler.Api.Models;
 
+/// <summary>
+/// Builds human-readable before/after strings for admin activity and notifications.
+/// Datetimes format in the supplied zone (UTC by default; admin appointment edits pass
+/// a shared display zone so start/end comparisons match what the UI showed).
+/// </summary>
 public static class ActivityChangeFormatter
 {
     public static string Describe(

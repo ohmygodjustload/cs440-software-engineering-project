@@ -1,3 +1,11 @@
+/**
+ * booking.service.ts — unused legacy wrapper.
+ *
+ * Purpose: early `/api/providers` + `POST /api/appointments` helpers. Live booking
+ * goes through SlotsService (`/api/slots` browse/book) and book-appointment; nothing
+ * imports this service. Prefer SlotsService for new work.
+ */
+
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';

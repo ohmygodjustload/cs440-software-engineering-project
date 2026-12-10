@@ -7,6 +7,13 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AppointmentScheduler.Api.Controllers;
 
+/// <summary>
+/// Admin account and appointment management under <c>/api/admin</c>.
+/// Appointment search supports <c>searchBy</c> scopes (<c>any</c>, <c>client</c>, <c>provider</c>,
+/// <c>appointment</c>); soft-deleted rows are projected as <c>Canceled</c> so the admin list matches
+/// the activity log. Account and appointment edits write human-readable change summaries via
+/// <see cref="ActivityChangeFormatter"/> into both notifications and the activity feed.
+/// </summary>
 [ApiController]
 [Route("api/admin")]
 [Authorize(Roles = "Admin")]

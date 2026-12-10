@@ -12,6 +12,12 @@ using MongoDB.Driver;
 
 namespace AppointmentScheduler.Api.Controllers;
 
+/// <summary>
+/// Role-scoped appointment history for the Statistics page (<c>?role=client|provider</c>).
+/// Uses <c>GetAllIncludingDeleted</c> so canceled/soft-deleted rows remain visible for charts.
+/// Admins are forbidden; providers resolve ownership through Mongo Provider ids when available,
+/// otherwise the signed-in user id (same pattern as the provider dashboard).
+/// </summary>
 [ApiController]
 [Authorize]
 [Route("api/statistics")]

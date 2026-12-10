@@ -1,3 +1,11 @@
+/**
+ * slots.service.ts — browse, book, and manage provider slots.
+ *
+ * Purpose: `/api/slots` covers browse/book/edit/delete; create-slots publishing uses
+ * `/api/slots/publish` with `CreateSlotDraft` (title/location/category), not `CreateSlotDto`
+ * (appointmentTypeId). Client cancel goes through appointments release, which recreates capacity.
+ */
+
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {Injectable, inject} from '@angular/core';
 import {Observable, tap, throwError} from 'rxjs';

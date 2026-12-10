@@ -14,6 +14,14 @@ using MongoDB.Driver;
 
 namespace AppointmentScheduler.Api.Controllers;
 
+/// <summary>
+/// Admin account termination under <c>/api/admin/accounts/{id}/deactivate</c>.
+/// Recipients for booking cancellation notices are resolved <em>before</em> any mutation so a
+/// partial failure never notifies against stale data. Provider-owned bookings use
+/// <c>CancelBooked</c> (no open slot recreated); client-owned bookings use <c>ReleaseBooking</c>
+/// (canceled booking plus a fresh Available slot). Future open slots for a terminated provider
+/// are soft-deleted. Admins cannot deactivate other admin accounts.
+/// </summary>
 [ApiController]
 [Authorize(Roles = "Admin")]
 [Route("api/admin/accounts")]

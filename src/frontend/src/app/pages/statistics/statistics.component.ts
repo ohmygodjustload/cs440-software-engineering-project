@@ -1,4 +1,11 @@
-/** Client bookings or provider appointment history, grouped by local start time. */
+/**
+ * statistics.component.ts — role-scoped appointment charts at `/statistics`.
+ *
+ * Purpose: loads history via StatisticsService (`?role=client|provider`), including
+ * canceled rows. Enhanced accounts follow the header role switcher instead of a
+ * page-local View control; buckets group by local start time.
+ */
+
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, DoCheck, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

@@ -7,6 +7,10 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace AppointmentScheduler.Api.Security;
 
+/// <summary>
+/// Issues JWTs for authenticated users. A single token may carry multiple role claims
+/// (<c>Client</c>, <c>ServiceProvider</c>, <c>Admin</c>) when the account has those flags.
+/// </summary>
 public sealed class JwtTokenService
 {
     private readonly JwtOptions _options;

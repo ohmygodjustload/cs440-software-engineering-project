@@ -4,6 +4,13 @@ using AppointmentScheduler.Api.Stores;
 
 namespace AppointmentScheduler.Api.Services;
 
+/// <summary>
+/// Fan-out for in-app notifications and the admin activity feed.
+/// User-facing appointment events go through <see cref="Ensure"/>, which respects each account's
+/// per-category toggles (<c>NotifyMedical</c> / <c>NotifyBeauty</c> / <c>NotifyFitness</c>).
+/// Active admins always receive a copy. <c>ACCOUNT_UPDATED</c> and <c>APPOINTMENT_UPDATED</c>
+/// skip <see cref="IActivityStore"/> because those flows already write the activity entry themselves.
+/// </summary>
 public sealed class NotificationService : INotificationService
 {
     private readonly INotificationStore _notifications;

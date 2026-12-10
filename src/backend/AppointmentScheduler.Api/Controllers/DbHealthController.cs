@@ -27,20 +27,16 @@ public sealed class DbHealthController : ControllerBase
 
     /// <summary>
     /// Reports MongoDB connectivity, latency, config source (without leaking the
-    /// secret), collections, and live document counts — everything the /db admin
-    /// page needs to render connection + entries in one call.
-    /// </summary>
-    [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    /// <summary>
-    /// Check MongoDB configuration and connectivity.
-    /// When MongoDB is not configured the endpoint reports the in-memory fallback state.
-    /// When configured, performs a lightweight round-trip to list collection names.
+    /// secret), collections, and live document counts for the /db admin page.
+    /// When MongoDB is not configured, reports the in-memory fallback state;
+    /// when configured, performs a lightweight round-trip to list collections.
     /// </summary>
     /// <returns>
-    /// 200 OK with store status and collections when healthy; 503 ServiceUnavailable when the database
+    /// 200 OK with store status and collections when healthy; 503 when the database
     /// cannot be reached.
     /// </returns>
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public IActionResult Get()
     {
         var (configured, configSource, serverHint) = DescribeConfiguration();
