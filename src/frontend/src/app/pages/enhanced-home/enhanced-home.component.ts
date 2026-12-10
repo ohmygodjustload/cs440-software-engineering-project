@@ -1,9 +1,11 @@
 /**
- * enhanced-home.component.ts — transitional dual-role overview.
+ * enhanced-home.component.ts — legacy dual-panel home (not the live product UX).
  *
- * Purpose: shows client and provider summaries side by side. In normal navigation
- * `enhancedGuard` redirects dual-role users to the active lens home; this page remains
- * for direct/deep links and tests that need both lenses visible.
+ * Purpose: dual-capability accounts use the header role switcher and land on
+ * `/home` or `/home-provider` (one role at a time). This route is kept only as a
+ * redirect target: `enhancedGuard` always sends enhanced users onward to the
+ * active lens home, so the side-by-side panels below are not what signed-in
+ * users see in the app.
  */
 
 import { DatePipe, NgTemplateOutlet } from '@angular/common';

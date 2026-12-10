@@ -101,9 +101,10 @@ export const homeGuard: CanActivateFn = () => {
 };
 
 /**
- * `/enhanced-home` is not a lasting destination: dual-role users are sent to the
- * active lens home; everyone else goes to `homeRoute`. Both client and provider
- * capabilities must already exist on the account for the enhanced path to apply.
+ * Blocks staying on `/enhanced-home`. Enhanced users (client + provider on one
+ * account) are redirected to the home for their header role-switcher lens
+ * (`/home` or `/home-provider`). Everyone else goes to `homeRoute`. The live UX
+ * is one role at a time — not a combined dashboard on this path.
  */
 export const enhancedGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
