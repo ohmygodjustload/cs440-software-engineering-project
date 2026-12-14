@@ -58,11 +58,16 @@
                     {{ appointment.status === 'Available' ? 'Cancel slot' : 'Cancel booking' }}
                   </button>
                 }
-                @if (role === 'client' && canManageClientBooking(appointment) && editingNotesId !== appointment.id) {
+                @if (role === 'client' && canManageClientBooking(appointment)) {
                   <button type="button" class="secondary" [disabled]="saving"
-                    (click)="startEditNotes(appointment, role + ':' + appointment.id)">Edit note</button>
-                  <button type="button" class="danger" [disabled]="saving"
-                    (click)="openCancelDialog(appointment)">Cancel appointment</button>
+                    (click)="startEditNotes(appointment, role + ':' + appointment.id)">
+                    {{ editingNotesId === appointment.id ? 'Continue editing' : 'Edit note' }}
+                  </button>
+
+                  @if (editingNotesId !== appointment.id) {
+                    <button type="button" class="danger" [disabled]="saving"
+                      (click)="openCancelDialog(appointment)">Cancel appointment</button>
+                  }
                 }
               </div>
               @if (role === 'provider' && providerEditingId === appointment.id) {
