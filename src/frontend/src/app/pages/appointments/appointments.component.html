@@ -29,7 +29,7 @@
           @for (group of enhancedAppointmentGroups(role); track group.title; let groupIndex = $index) {
             <section class="appointment-group" [attr.aria-labelledby]="role + '-group-' + groupIndex">
               <h3 [id]="role + '-group-' + groupIndex">{{ group.title }}</h3>
-              @for (appointment of group.items; track appointment.id) {            
+              @for (appointment of group.items; track appointment.id) {
               <article class="upcoming-card"
                 [class.card-canceled]="group.title === 'Canceled' || appointment.status === 'Canceled'"
                 [class.card-open]="group.title === 'Open slots' || appointment.status === 'Available'">
@@ -39,7 +39,7 @@
                 <p class="provider">
                   @if (role === 'client') {
                     {{ appointment.providerName || appointment.providerId }}
-                  } @else if (appointment.status !== 'Available' && group.title !== 'Canceled appointment slots') {                    
+                  } @else if (appointment.status !== 'Available' && group.title !== 'Canceled appointment slots') {
                     Client: {{ appointment.clientName || appointment.clientUsername || 'Name unavailable' }}                  }
                   @if (appointment.location) { <span> · {{ appointment.location }}</span> }
                 </p>
@@ -170,9 +170,14 @@
             [attr.aria-expanded]="selectedId === appointment.id" (click)="toggleDetails(appointment.id)">
             {{ selectedId === appointment.id ? 'Hide details' : 'View details' }}
           </button>
+          <button type="button" class="secondary" [disabled]="saving"
+          (click)="startEditNotes(appointment)">
+          {{ editingNotesId === appointment.id ? 'Continue editing' : 'Edit note' }}
+          </button>
+
           @if (editingNotesId !== appointment.id) {
-            <button type="button" class="secondary" (click)="startEditNotes(appointment)">Edit note</button>
-            <button type="button" class="danger" (click)="openCancelDialog(appointment)">Cancel appointment</button>
+            <button type="button" class="danger"
+              (click)="openCancelDialog(appointment)">Cancel appointment</button>
           }
         </div>
 

@@ -301,9 +301,11 @@ export class AppointmentsComponent implements OnInit {
   }
 
   startEditNotes(appointment: Appointment, detailsId = appointment.id): void {
-    this.editingNotesId = appointment.id;
-    this.notesDraft = appointment.notes ?? '';
-    this.actionError = '';
+    if (this.editingNotesId !== appointment.id) {
+      this.editingNotesId = appointment.id;
+      this.notesDraft = appointment.notes ?? '';
+      this.actionError = '';
+    }
     this.selectedId = detailsId;
   }
 
