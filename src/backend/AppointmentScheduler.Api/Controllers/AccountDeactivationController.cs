@@ -260,6 +260,7 @@ public sealed class AccountDeactivationController(
 
 public sealed class DeactivateAccountRequest
 {
+    /// <summary>Optional free-text reason for the deactivation (max 500 characters).</summary>
     [Required]
     [StringLength(500)]
     public string Reason { get; set; } = string.Empty;
