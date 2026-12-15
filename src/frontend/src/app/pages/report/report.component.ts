@@ -1,3 +1,10 @@
+/**
+ * report.component.ts — admin reports at `/report`.
+ *
+ * Purpose: fetches admin appointments and accounts, then aggregates/filter/export
+ * in the browser (appointments vs accounts modes). No dedicated report API.
+ */
+
 import { CommonModule, DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';

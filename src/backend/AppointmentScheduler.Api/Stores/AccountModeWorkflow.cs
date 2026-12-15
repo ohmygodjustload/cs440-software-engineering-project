@@ -10,7 +10,13 @@ public sealed class AccountModeException(int status, string message) : Exception
     public int Status { get; } = status;
 }
 
-/// <summary>Self-service capability additions and admin review, on the same account.</summary>
+/// <summary>
+/// Self-service capability additions and admin review on one account.
+/// <c>EnableClient</c> / <c>Apply</c> run under a lock (and a Mongo session when configured) so a
+/// concurrent edit cannot leave half-applied role flags. <c>Review</c> approve activates the
+/// provider capability and stores credentials; reject records notes and leaves the account as-is.
+/// A rejected applicant files a new <see cref="ProviderRequest"/> rather than mutating the old one.
+/// </summary>
 public sealed class AccountModeWorkflow(IUserStore users, IProviderRequestStore requests,
     IServiceProvider services, IOptions<MongoDbSettings> options)
 {

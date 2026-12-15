@@ -1,3 +1,11 @@
+/**
+ * activity.component.ts — admin Activity Log at `/activity`.
+ *
+ * Purpose: loads the merged admin feed from `GET /api/admin/activity` (notification
+ * rows plus selected store actions). "Mark all read" uses NotificationsService,
+ * not a dedicated activity endpoint.
+ */
+
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';

@@ -1,3 +1,11 @@
+/**
+ * account-modes.service.ts — dual-role upgrades via `/api/account/modes`.
+ *
+ * Purpose: Settings → Account type calls these endpoints. `enableClient` and
+ * `refreshSession` reissue a JWT and update the local session so new role claims
+ * take effect without signing out. A pending provider application returns 409.
+ */
+
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
@@ -31,6 +39,7 @@ export class AccountModesService {
     return this.http.post<AuthResponse>(`${this.endpoint}/enable-client`, {})
       .pipe(tap(response => this.auth.updateSession(response)));
   }
+  /** After admin approval, pull a JWT that includes the new provider claims. */
   refreshSession(): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.endpoint}/refresh-session`, {})
       .pipe(tap(response => this.auth.updateSession(response)));

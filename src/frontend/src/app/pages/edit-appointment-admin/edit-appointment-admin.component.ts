@@ -1,3 +1,10 @@
+/**
+ * edit-appointment-admin.component.ts — admin edit/cancel for one appointment.
+ *
+ * Purpose: loads and PUTs `/api/admin/appointments/{id}`. Local datetime inputs are
+ * converted back to UTC before save; activity/audit change text uses a shared display zone.
+ */
+
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';

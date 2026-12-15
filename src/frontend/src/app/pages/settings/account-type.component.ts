@@ -1,3 +1,10 @@
+/**
+ * account-type.component.ts — Settings → Account type.
+ *
+ * Purpose: enable client capability or submit a provider application via
+ * AccountModesService. After admin approval, refresh-session picks up new JWT claims.
+ */
+
 import { Component, DestroyRef, EventEmitter, OnInit, Output, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';

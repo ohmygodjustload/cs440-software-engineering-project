@@ -2,6 +2,14 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
+/**
+ * auth.service.ts — JWT session and registration helpers.
+ *
+ * Purpose: talks to `/api/auth` and persists token/user. "Remember me" chooses
+ * localStorage (survives browser restart) vs sessionStorage; `updateSession`
+ * reuses whichever store already holds the token after role/mode refresh.
+ */
+
 import {
   AuthResponse,
   LoginRequest,
@@ -112,7 +120,8 @@ export class AuthService {
     return 'Something went wrong. Please try again.';
   }
 
-  updateSession(response: AuthResponse): void{
+  /** Replace token/user after enable-client / refresh-session without flipping remember-me. */
+  updateSession(response: AuthResponse): void {
     const remember = localStorage.getItem(TOKEN_KEY) !== null;
     this.saveAuth(response.token, response.expiresAt, response.user, remember);
   }

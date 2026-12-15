@@ -1,3 +1,12 @@
+/**
+ * create-slots.component.ts — provider UI for publishing open availability.
+ *
+ * Purpose: builds CreateSlotDraft rows and posts them to `/api/slots/publish`
+ * (not `/api/slots` CreateSlotDto). Categories are limited to the provider's
+ * ServiceTypes. The form derives a 60-minute end from the chosen start; the
+ * server also enforces :00/:30 starts and overlap rules.
+ */
+
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

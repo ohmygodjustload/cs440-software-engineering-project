@@ -2,6 +2,11 @@ using System.Security.Cryptography;
 
 namespace AppointmentScheduler.Api.Security;
 
+/// <summary>
+/// PBKDF2-SHA256 password hashing for registration and login verification.
+/// Stored form is <c>PBKDF2-SHA256:{iterations}:{salt}:{hash}</c> (Base64 salt/hash,
+/// 100k iterations by default). <see cref="Verify"/> rejects malformed strings.
+/// </summary>
 public sealed class PasswordHasher
 {
     private const int SaltSize = 16;

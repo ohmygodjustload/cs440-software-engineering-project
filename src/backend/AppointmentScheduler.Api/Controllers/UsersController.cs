@@ -5,7 +5,11 @@ using AppointmentScheduler.Api.Stores;
 
 namespace AppointmentScheduler.Api.Controllers;
 
-/// <summary>Read-only user directory from the existing BAAAM.User collection.</summary>
+/// <summary>
+/// User directory and self-service profile/notification-preference updates against BAAAM.User.
+/// List/get expose the public user shape (never passwords); PUT/PATCH mutate the caller's
+/// profile fields and category notification toggles.
+/// </summary>
 [ApiController]
 [Route("api/[controller]")]
 public sealed class UsersController : ControllerBase

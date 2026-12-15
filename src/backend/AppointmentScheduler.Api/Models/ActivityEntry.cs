@@ -3,6 +3,11 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace AppointmentScheduler.Api.Models;
 
+/// <summary>
+/// One row in the admin activity feed. <c>Action</c> is a stable code
+/// (e.g. ACCOUNT_UPDATED); <c>Message</c> is human-readable. Distinct from
+/// appointment audit-log entries and from per-user notifications.
+/// </summary>
 public sealed class ActivityEntry
 {
     [BsonId]

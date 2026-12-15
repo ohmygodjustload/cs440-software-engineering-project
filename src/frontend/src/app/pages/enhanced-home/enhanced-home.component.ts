@@ -1,3 +1,13 @@
+/**
+ * enhanced-home.component.ts — legacy dual-panel home (not the live product UX).
+ *
+ * Purpose: dual-capability accounts use the header role switcher and land on
+ * `/home` or `/home-provider` (one role at a time). This route is kept only as a
+ * redirect target: `enhancedGuard` always sends enhanced users onward to the
+ * active lens home, so the side-by-side panels below are not what signed-in
+ * users see in the app.
+ */
+
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

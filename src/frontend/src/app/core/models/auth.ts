@@ -1,3 +1,10 @@
+/**
+ * auth.ts — request/response shapes for `/api/auth`.
+ *
+ * Purpose: shared contracts for login, registration, and the JWT payload the
+ * frontend stores after a successful sign-in or session refresh.
+ */
+
 import { User } from './user';
 
 export interface LoginRequest {

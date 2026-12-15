@@ -1,3 +1,12 @@
+/**
+ * login.component.ts — sign-in at `/login`.
+ *
+ * Purpose: posts credentials, then greets and optionally toasts unread items
+ * before navigating. Default home prefers admin → provider → client flags (so a
+ * dual-capability account lands on `/home-provider` unless a safe `returnUrl`
+ * overrides). That differs from `guestGuard`, which uses the stored role lens.
+ */
+
 import { Component, OnInit, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';

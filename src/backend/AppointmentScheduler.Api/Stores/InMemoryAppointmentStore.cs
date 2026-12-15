@@ -3,7 +3,11 @@ using AppointmentScheduler.Api.Models;
 
 namespace AppointmentScheduler.Api.Stores;
 
-/// <summary>Thread-safe in-memory store. Replaced by MongoDB when it is wired up.</summary>
+/// <summary>
+/// Thread-safe in-memory appointment store used when <c>MongoDb:ConnectionString</c> is unset.
+/// <c>ReleaseBooking</c> (client cancel) marks the booking Canceled and inserts a fresh Available
+/// slot at the same time; <c>CancelBooked</c> (provider/admin) cancels without recreating capacity.
+/// </summary>
 public sealed class InMemoryAppointmentStore : IAppointmentStore
 {
     private readonly ConcurrentDictionary<string, Appointment> _items = new();

@@ -3,6 +3,10 @@ using AppointmentScheduler.Api.Models;
 
 namespace AppointmentScheduler.Api.Stores;
 
+/// <summary>
+/// Bounded in-memory activity feed (newest retained). Caps at 500 entries so long-running
+/// local sessions cannot grow without limit; <c>GetAll</c> returns at most 500.
+/// </summary>
 public sealed class InMemoryActivityStore : IActivityStore
 {
     private readonly ConcurrentQueue<ActivityEntry> _entries = new();

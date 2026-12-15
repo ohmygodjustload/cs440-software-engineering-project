@@ -6,6 +6,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 namespace AppointmentScheduler.Api.Controllers;
 
+/// <summary>
+/// Self-service dual-role upgrades on the signed-in account (<c>/api/account/modes</c>).
+/// Enabling client or refreshing after an admin approval reissues a JWT from the authoritative
+/// user record — role flags never come from the browser. Errors surface as
+/// <see cref="AccountModeException"/> status codes (400/403/409).
+/// </summary>
 [ApiController]
 [Authorize]
 [Route("api/account/modes")]

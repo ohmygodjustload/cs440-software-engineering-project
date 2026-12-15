@@ -1,9 +1,8 @@
 /**
- * home.component.ts — HomeComponent, the landing page served at "/".
+ * home.component.ts — client home dashboard at `/home`.
  *
- * Purpose: placeholder screen for the home dashboard. It renders only "<h1>Home Here!</h1>" so the
- * shell and routing can be verified end to end; the real dashboard arrives in a later ticket.
- *
+ * Purpose: greets the signed-in client and lists upcoming bookings from HomeService.
+ * Enhanced accounts reach this page when their active lens is client.
  */
 
 import { DatePipe } from '@angular/common';

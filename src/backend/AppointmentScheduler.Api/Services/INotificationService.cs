@@ -4,8 +4,8 @@ namespace AppointmentScheduler.Api.Services;
 
 /// <summary>
 /// Turns appointment/slot lifecycle events into persisted account notifications.
-/// Each method only creates a notification when the target account has that
-/// category enabled (see <see cref="ShouldNotifyForCategory"/>).
+/// User-facing appointment events honor per-category delivery toggles on the
+/// target account; admin fan-out is handled by the implementation.
 /// </summary>
 public interface INotificationService
 {

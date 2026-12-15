@@ -13,6 +13,14 @@ using MongoDB.Driver;
 
 namespace AppointmentScheduler.Api.Controllers;
 
+/// <summary>
+/// Provider self-service publishing used by the create-slots UI (<c>/api/slots/publish</c>).
+/// Unlike <see cref="SlotsController"/> create (which needs an existing AppointmentType id),
+/// publish builds title/location/category from the draft and persists through Mongo when
+/// configured, otherwise the in-memory store. Starts must be future and on :00 or :30;
+/// category must be one of the provider's <c>ServiceTypes</c>. Batch publish is atomic
+/// (1–24 slots, no mutual 60-minute overlaps); any conflict rolls the whole batch back.
+/// </summary>
 [ApiController]
 [Authorize(Roles = "ServiceProvider")]
 [Route("api/slots/publish")]

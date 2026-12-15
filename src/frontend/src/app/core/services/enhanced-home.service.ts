@@ -4,7 +4,11 @@ import { Appointment } from '../models/appointment';
 import { HomeService } from './home.service';
 import { ProviderHomeService } from './home-provider.service';
 
-/** Reuses the existing JWT-scoped endpoints; no demo identity or provider picker. */
+/**
+ * Fetches client and provider appointment lists for the legacy `/enhanced-home`
+ * page. Live dual-capability UX uses the header role switcher with `/home` and
+ * `/home-provider` instead; this service remains for that route and its tests.
+ */
 @Injectable({ providedIn: 'root' })
 export class EnhancedHomeService {
   private readonly clientHome = inject(HomeService);

@@ -1,7 +1,9 @@
 /**
- * appointments.component.ts — client appointments page at "/appointments".
+ * appointments.component.ts — appointments page at `/appointments`.
  *
- * Lists upcoming Booked appointments with edit-note and cancel actions.
+ * Purpose: shared route for client bookings and provider schedule. Enhanced
+ * accounts follow the header role switcher (`activeRole`) so only one lens
+ * renders at a time; client cancel releases capacity, provider cancel does not.
  */
 
 import { DatePipe } from '@angular/common';
@@ -299,9 +301,11 @@ export class AppointmentsComponent implements OnInit {
   }
 
   startEditNotes(appointment: Appointment, detailsId = appointment.id): void {
-    this.editingNotesId = appointment.id;
-    this.notesDraft = appointment.notes ?? '';
-    this.actionError = '';
+    if (this.editingNotesId !== appointment.id) {
+      this.editingNotesId = appointment.id;
+      this.notesDraft = appointment.notes ?? '';
+      this.actionError = '';
+    }
     this.selectedId = detailsId;
   }
 
