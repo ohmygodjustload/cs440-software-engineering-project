@@ -15,12 +15,13 @@ using MongoDB.Driver;
 namespace AppointmentScheduler.Api.Controllers;
 
 /// <summary>
-/// Admin account termination under <c>/api/admin/accounts/{id}/deactivate</c>.
-/// Recipients for booking cancellation notices are resolved <em>before</em> any mutation so a
-/// partial failure never notifies against stale data. Provider-owned bookings use
-/// <c>CancelBooked</c> (no open slot recreated); client-owned bookings use <c>ReleaseBooking</c>
-/// (canceled booking plus a fresh Available slot). Future open slots for a terminated provider
-/// are soft-deleted. Admins cannot deactivate other admin accounts.
+/// Admin account termination under /api/admin/accounts/{id}/deactivate.
+/// Resolves notification recipients before changing account or booking records.
+/// Provider-owned bookings use CancelBooked, without reopening the slot.
+/// Client-owned bookings use ReleaseBooking, preserving canceled history
+/// and creating a new Available slot.
+/// Future open slots belonging to a terminated provider are soft-deleted.
+/// Admin accounts cannot be deactivated here.
 /// </summary>
 [ApiController]
 [Authorize(Roles = "Admin")]
@@ -56,7 +57,7 @@ public sealed class AccountDeactivationController(
             return BadRequest("Admin accounts cannot be deactivated here.");
 
         var now = DateTimeOffset.UtcNow;
-
+        // Process future bookings in either role while leaving past appointments unchanged.
         var futureBookings = appointments.GetAll()
             .Where(item =>
                 item.Status == AppointmentStatus.Booked &&
@@ -100,7 +101,7 @@ public sealed class AccountDeactivationController(
 
             if (!users.Update(user))
                 return Conflict("The account could not be updated. Please retry.");
-
+            // Record the action in admin notifications, which persist when MongoDB is configured.
             foreach (var recipient in users.GetAll()
                 .Where(account => account.IsAdmin && account.IsActive))
             {
@@ -121,7 +122,7 @@ public sealed class AccountDeactivationController(
 
         foreach (var booking in futureBookings)
         {
-            // Use the same store operation as a client cancellation.
+            // Provider termination removes capacity; client termination reopens the provider's slot.
             var isProviderBooking =
                 user.IsServiceProvider &&
                 ResolveProviderUserId(booking.ProviderId) == id;
@@ -165,6 +166,7 @@ public sealed class AccountDeactivationController(
 
         if (user.IsServiceProvider)
         {
+            // Withdraw future open slots so the terminated provider cannot receive new bookings.
             var openSlots = appointments.GetAll()
                 .Where(item =>
                     item.Status == AppointmentStatus.Available &&
@@ -260,6 +262,7 @@ public sealed class AccountDeactivationController(
 
 public sealed class DeactivateAccountRequest
 {
+    /// <summary>Optional free-text reason for the deactivation (max 500 characters).</summary>
     [Required]
     [StringLength(500)]
     public string Reason { get; set; } = string.Empty;

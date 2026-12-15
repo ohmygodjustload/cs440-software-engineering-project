@@ -267,11 +267,12 @@ public sealed class AuthController : ControllerBase
     }
 
     /// <summary>
-    /// Explains why a provider cannot sign in yet. Rejected accounts surface the admin's
-    /// rejection note; everything else is treated as waiting on review.
+    /// Explains inactive-account access denial, distinguishing terminated accounts
+    /// from rejected or pending provider applications.
     /// </summary>
     private string GetInactiveAccountMessage(User user)
     {
+        // Check termination first so a terminated provider is not shown a pending-review message.
         if (user.IsTerminated)
             return "Your account has been terminated.";
         if (user.IsServiceProvider)

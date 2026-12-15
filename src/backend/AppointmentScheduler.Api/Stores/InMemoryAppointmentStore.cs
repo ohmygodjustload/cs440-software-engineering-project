@@ -102,7 +102,7 @@ public sealed class InMemoryAppointmentStore : IAppointmentStore
 
             booking!.Status = AppointmentStatus.Canceled;
             booking.CanceledAt = DateTimeOffset.UtcNow;
-
+            // Preserve the canceled booking and create separate availability without client notes.
             AddSlot(new Appointment
             {
                 Title = booking.Title,

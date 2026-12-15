@@ -92,6 +92,8 @@ export interface ReportSummaryItem {
     ngOnInit(): void {
         this.loadReportData();
 
+        // Appointment and account reports use different status options, so
+        // switching modes clears the status filter before rebuilding the report.
         this.filterForm.controls.reportType.valueChanges.subscribe(() => {
         this.filterForm.controls.status.setValue('', { emitEvent: false });
         this.generateReport();
@@ -252,6 +254,7 @@ export interface ReportSummaryItem {
         }
         }
 
+        // Prefix the CSV with a UTF-8 BOM so Excel recognizes the encoding.
         const csvContent = '\uFEFF' + lines.join('\n');
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -342,6 +345,8 @@ export interface ReportSummaryItem {
             providerId: appt.providerId,
             providerName:
                 appt.providerName?.trim() ||
+                // Fall back to the resolved provider user's name, then to 'Unassigned'
+                // when neither the snapshot nor the user record has a name.
                 (provider ? `${provider.firstName} ${provider.lastName}`.trim() : 'Unassigned'),
             clientId: appt.userId ?? '',
             clientName: client
@@ -390,6 +395,9 @@ export interface ReportSummaryItem {
             const accountTypes = this.resolveAccountTypes(user);
             const isUserActive = Boolean(user.isActive);
 
+            // Count participation by client/provider ID. The period/category
+            // filters apply to those appointments, and date-filtered accounts
+            // must have at least one matching appointment.
             const userAppointmentsInPeriod = this.appointments.filter((appt) => {
             const isParticipant = appt.userId === user.id || appt.providerId === user.id;
             if (!isParticipant) return false;
@@ -435,6 +443,8 @@ export interface ReportSummaryItem {
             const matchesActiveVisibility =
             showInactive || status === 'Inactive' || isUserActive;
 
+            // An account matches a category filter when it offers that category
+            // or has an appointment in that category during the selected period.
             const matchesCategory =
             !category ||
             row.serviceTypes.includes(category) ||
@@ -463,6 +473,9 @@ export interface ReportSummaryItem {
         const provider = userById.get(row.providerId);
         const client = row.clientId ? userById.get(row.clientId) : undefined;
 
+        // A raw provider/client ID is enough for these classifications when
+        // the related user record is unavailable. Admins must be resolved,
+        // because provider/client IDs cannot prove an account has admin access.
         if (accountType === 'provider') {
         return Boolean(provider?.isServiceProvider || row.providerId);
         }
@@ -483,6 +496,8 @@ export interface ReportSummaryItem {
         return types.length > 0 ? types : ['Standard'];
     }
 
+    // Compare the ISO timestamp's YYYY-MM-DD portion lexicographically so
+    // both the start and end date boundaries are inclusive.
     private isWithinDateRange(isoTimestamp: string, startDate: string, endDate: string): boolean {
         if (!isoTimestamp) return false;
         const datePart = isoTimestamp.slice(0, 10);

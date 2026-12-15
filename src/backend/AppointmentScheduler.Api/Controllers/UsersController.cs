@@ -160,8 +160,15 @@ public sealed class UsersController : ControllerBase
 
 public sealed class UserUpdateRequest
 {
+    /// <summary>Updated first name.</summary>
     public string? FirstName { get; set; }
+
+    /// <summary>Updated last name.</summary>
     public string? LastName { get; set; }
+
+    /// <summary>Updated email address.</summary>
     public string? Email { get; set; }
+
+    /// <summary>Updated phone number.</summary>
     public string? Phone { get; set; }
 }

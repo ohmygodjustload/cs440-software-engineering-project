@@ -118,6 +118,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     {
         options.Events = new JwtBearerEvents
         {
+            // Recheck account status on authenticated requests so existing tokens
+            // stop granting access after deactivation.
             OnTokenValidated = context =>
             {
                 var userId = context.Principal?

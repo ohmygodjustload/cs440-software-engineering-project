@@ -146,6 +146,9 @@ public sealed class SlotsController(
 
         var isEnhancedUser = client.IsServiceProvider;
 
+        // An enhanced user participates in both client and provider schedules.
+        // Ignore canceled rows and adjacent intervals, then compare both the
+        // appointment's client and provider owner for each overlapping row.
         var overlaps = appointments.GetAll().Any(a =>
         {
             if (a.IsDeleted || a.Id == slot.Id || a.Status == AppointmentStatus.Canceled

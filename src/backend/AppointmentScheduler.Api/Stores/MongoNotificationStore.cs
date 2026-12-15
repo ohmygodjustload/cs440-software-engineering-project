@@ -157,6 +157,8 @@ public sealed class MongoNotificationStore : INotificationStore
         _ => value.ToString() ?? string.Empty
     };
 
+    // A malformed notification date deliberately falls back to the current
+    // UTC time for compatibility with older records; a missing date stays null.
     private static DateTimeOffset? ReadDate(BsonDocument doc, string key)
     {
         if (!doc.TryGetValue(key, out var value) || value is BsonNull) return null;

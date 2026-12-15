@@ -19,6 +19,7 @@ public sealed class MongoUserStore : IUserStore
         _raw = context.Database.GetCollection<BsonDocument>(options.Value.UsersCollection);
     }
 
+    /// <summary>Returns all non-deleted users, ordered by username.</summary>
     public IReadOnlyList<User> GetAll() =>
         _raw.Find(FilterDefinition<BsonDocument>.Empty)
             .ToList()
