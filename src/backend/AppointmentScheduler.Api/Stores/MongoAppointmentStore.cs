@@ -535,6 +535,8 @@ public sealed class MongoAppointmentStore : IAppointmentStore
             _ => AppointmentCategory.Medical,
         };
 
+    // Older records can contain statuses that are no longer recognized.
+    // Preserve their historical behavior by treating unknown values as booked.
     private static AppointmentStatus NormalizeStatus(string? name) =>
         name?.Trim().ToLowerInvariant() switch
         {
@@ -631,6 +633,8 @@ public sealed class MongoAppointmentStore : IAppointmentStore
         return null;
     }
 
+    // Legacy records may omit or contain malformed date fields. Use the current UTC
+    // time as a compatibility fallback so one bad row does not break the read.
     private static DateTimeOffset ReadDate(BsonDocument doc, params string[] keys)
     {
         foreach (var key in keys)

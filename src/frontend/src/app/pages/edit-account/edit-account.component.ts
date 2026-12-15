@@ -38,6 +38,8 @@ export class EditAccountComponent implements OnInit {
     this.http.get<User>(`/api/users/${encodeURIComponent(id)}`).subscribe({
       next: (account) => {
         this.account = account;
+        // Provider-facing accounts require contact details so clients can
+        // reach them, so email and phone become mandatory only for providers.
         if (account.isServiceProvider) {
           this.form.controls.email.addValidators(Validators.required);
           this.form.controls.phone.addValidators(Validators.required);

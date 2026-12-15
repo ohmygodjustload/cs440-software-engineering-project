@@ -225,6 +225,9 @@ export class AppointmentsComponent implements OnInit {
             item => item.status === 'Available' && !item.userId
           );
 
+          // The provider API can return both a canceled booking and the
+          // replacement Available slot. Suppress only that canceled ghost;
+          // canceled rows with no matching open slot remain in appointment history.
           const openSlotTimes = new Set(
             this.providerOpenSlots.map(slot => `${slot.startDateTime}|${slot.endDateTime}`)
           );
