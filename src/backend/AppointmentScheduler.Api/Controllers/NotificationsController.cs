@@ -19,6 +19,12 @@ public sealed class NotificationsController(
     IUserStore users,
     INotificationStore notifications) : ControllerBase
 {
+    /// <summary>
+    /// Returns the signed-in account's notifications. Admins may also read every account's
+    /// notifications by omitting <c>mine=true</c>; non-admins must pass <c>mine=true</c>.
+    /// </summary>
+    /// <param name="mine">When true, scopes results to the signed-in account.</param>
+    /// <returns>200 OK with the notification list, or 400/401/403 for missing authz.</returns>
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<Notification>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -35,6 +41,8 @@ public sealed class NotificationsController(
         return Ok(user.IsAdmin ? notifications.GetAll() : notifications.GetAll(currentUser.UserId));
     }
 
+    /// <summary>Marks all of the signed-in account's unread notifications as read.</summary>
+    /// <returns>200 OK with a <see cref="MarkAllReadResult"/> reporting how many were updated.</returns>
     [HttpPost("mark-all-read")]
     [ProducesResponseType<MarkAllReadResult>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -53,5 +61,6 @@ public sealed class NotificationsController(
 
 public sealed class MarkAllReadResult
 {
+    /// <summary>Number of notifications marked as read.</summary>
     public bool Updated { get; set; }
 }

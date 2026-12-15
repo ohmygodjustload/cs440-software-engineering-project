@@ -53,6 +53,7 @@ export class StatisticsComponent implements OnInit, DoCheck {
     });
   }
 
+  // Completed totals are derived from booked appointments whose end times have passed.
   get completed(): Appointment[] {
     return this.rangeAppointments.filter(item =>
       (
@@ -62,6 +63,8 @@ export class StatisticsComponent implements OnInit, DoCheck {
     );
   }
 
+  // Count canceled bookings separately from the charts.
+  // Exclude unbooked slots because they have no client.
   get cancelledCount(): number {
     const start = new Date(this.now);
     start.setHours(0, 0, 0, 0);
@@ -70,6 +73,7 @@ export class StatisticsComponent implements OnInit, DoCheck {
     return this.appointments.filter(item => {
       if (item.status !== 'Canceled' || !item.userId) return false;
 
+      // Older records may lack a cancellation timestamp; use the scheduled date as fallback.
       const canceledTime = Date.parse(
         item.canceledAt || item.startDateTime
       );
@@ -79,6 +83,7 @@ export class StatisticsComponent implements OnInit, DoCheck {
     }).length;
   }
 
+  // Charts summarize past booked appointments; canceled records are excluded.
   get chartAppointments(): Appointment[] {
     return this.rangeAppointments.filter(item =>
       item.status === 'Booked'

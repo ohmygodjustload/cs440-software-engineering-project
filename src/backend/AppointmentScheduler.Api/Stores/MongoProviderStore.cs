@@ -20,6 +20,7 @@ public sealed class MongoProviderStore : IProviderStore {
         _raw = _db.GetCollection<BsonDocument>(options.Value.ProvidersCollection);
     }
 
+    /// <summary>Returns all non-deleted providers, ordered by name.</summary>
     public IReadOnlyList<Provider> GetAll() {
         var users = LoadUsersById();
         return [
@@ -31,15 +32,18 @@ public sealed class MongoProviderStore : IProviderStore {
         ];
     }
 
+    /// <summary>Returns the provider with the given id, or null when not found or soft-deleted.</summary>
     public Provider? GetById(string id) {
         var users = LoadUsersById();
         var doc = FindById(_raw, id);
         return doc is null || IsDeleted(doc) ? null : Map(doc, users);
     }
 
+    /// <summary>Not supported — BAAAM.ServiceProvider is read-only from this API.</summary>
     public Provider Add(Provider provider) =>
         throw new NotSupportedException("BAAAM.ServiceProvider is read-only from this API.");
 
+    /// <summary>Not supported — BAAAM.ServiceProvider is read-only from this API.</summary>
     public bool Remove(string id) =>
         throw new NotSupportedException("BAAAM.ServiceProvider is read-only from this API.");
 

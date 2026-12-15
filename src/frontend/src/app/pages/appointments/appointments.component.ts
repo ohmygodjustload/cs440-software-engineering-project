@@ -225,6 +225,9 @@ export class AppointmentsComponent implements OnInit {
             item => item.status === 'Available' && !item.userId
           );
 
+          // The provider API can return both a canceled booking and the
+          // replacement Available slot. Suppress only that canceled ghost;
+          // canceled rows with no matching open slot remain in appointment history.
           const openSlotTimes = new Set(
             this.providerOpenSlots.map(slot => `${slot.startDateTime}|${slot.endDateTime}`)
           );
@@ -300,6 +303,7 @@ export class AppointmentsComponent implements OnInit {
     return appointment.status === 'Booked' && Date.parse(appointment.startDateTime) > Date.now();
   }
 
+// Open the note editor. Changes remain local until Save note succeeds.
   startEditNotes(appointment: Appointment, detailsId = appointment.id): void {
     if (this.editingNotesId !== appointment.id) {
       this.editingNotesId = appointment.id;
@@ -309,6 +313,7 @@ export class AppointmentsComponent implements OnInit {
     this.selectedId = detailsId;
   }
 
+  // discard the unsaved note draft without canceling the appointment
   cancelEditNotes(): void {
     this.editingNotesId = '';
     this.notesDraft = '';

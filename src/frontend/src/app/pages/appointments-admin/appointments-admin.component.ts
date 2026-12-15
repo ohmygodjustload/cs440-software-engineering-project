@@ -50,6 +50,7 @@ export class AppointmentsAdminComponent implements OnInit {
     startDate: new FormControl('', { nonNullable: true })
   });
 
+  // include inactive clients so historial appointments still display their names
   ngOnInit(): void {
     this.loadAppointments();
     this.http.get<User[]>('/api/admin/accounts?includeInactive=true').subscribe({
@@ -95,6 +96,8 @@ export class AppointmentsAdminComponent implements OnInit {
       const selectedDate = this.searchForm.controls.startDate.value;
       const appointmentDate = appointment.startDateTime.slice(0, 10);
       const categoryMatch =
+        // `&&` binds tighter than `||`, so this reads as:
+        // (category === 'all') OR (exact status match for each of Booked/Available/Canceled) OR (category field match)
         category === 'all' ||
         category === 'Booked' && appointment.status === 'Booked' ||
         category === 'Available' && appointment.status === 'Available' ||
@@ -141,6 +144,7 @@ export class AppointmentsAdminComponent implements OnInit {
     return this.expandedAppointments.has(id);
   }
 
+  //display the client's name when available, but never ID as fallback text
   clientName(appointment: Appointment): string {
     if (!appointment.userId) return 'No client assigned';
     const client = this.accounts.find((account) => account.id === appointment.userId);

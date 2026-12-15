@@ -28,6 +28,14 @@ public sealed class StatisticsController(
     IServiceProvider services,
     IOptions<MongoDbSettings> options) : ControllerBase
 {
+    /// <summary>
+    /// Returns role-scoped appointment history for the Statistics page.
+    /// Admins are forbidden; clients see their own bookings; providers see
+    /// appointments owned through their Provider records or appointment types.
+    /// Uses <c>GetAllIncludingDeleted</c> so canceled/soft-deleted rows remain visible for charts.
+    /// </summary>
+    /// <param name="role">Either <c>client</c> or <c>provider</c>.</param>
+    /// <returns>200 OK with the matching appointments, or 400/403 for invalid role/authz.</returns>
     [HttpGet("appointments")]
     public IActionResult GetAppointments([FromQuery] string role)
     {

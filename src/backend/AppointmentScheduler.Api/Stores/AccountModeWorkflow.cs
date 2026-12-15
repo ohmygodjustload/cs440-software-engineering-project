@@ -24,6 +24,9 @@ public sealed class AccountModeWorkflow(IUserStore users, IProviderRequestStore 
     private MongoDbContext? Context => services.GetService<MongoDbContext>();
     private static AccountModeException Fail(int status, string message) => new(status, message);
 
+    /// <summary>
+    /// Returns the account and its latest provider application status (pending / approved / rejected).
+    /// </summary>
     public AccountModeStatus Status(string userId)
     {
         var user = RequireUser(users.GetById(userId));
@@ -34,6 +37,9 @@ public sealed class AccountModeWorkflow(IUserStore users, IProviderRequestStore 
         return new(user, status);
     }
 
+    /// <summary>
+    /// Enables client booking on an existing provider account. No-op when already enabled.
+    /// </summary>
     public User EnableClient(string userId) => Execute(userId, user =>
     {
         CheckProvider(user);
@@ -51,6 +57,10 @@ public sealed class AccountModeWorkflow(IUserStore users, IProviderRequestStore 
         return user;
     });
 
+    /// <summary>
+    /// Submits a provider application (AddProviderRoleRequest). Rejects duplicate pending applications.
+    /// Validates service categories (1-3) and qualification length (<=500 chars).
+    /// </summary>
     public ProviderRequest Apply(string userId, AddProviderRoleRequest dto)
     {
         if (dto.ServiceTypes is null || dto.ServiceTypes.Count == 0 || dto.ServiceTypes.Count > 3 ||
@@ -82,6 +92,10 @@ public sealed class AccountModeWorkflow(IUserStore users, IProviderRequestStore 
         });
     }
 
+    /// <summary>
+    /// Admin reviews a provider request: approve activates the account and stores credentials;
+    /// reject records the optional note and leaves the account inactive.
+    /// </summary>
     public ProviderRequest Review(string requestId, bool approved, string? notes)
     {
         var initial = requests.GetById(requestId) ?? throw Fail(404, "Provider request not found.");

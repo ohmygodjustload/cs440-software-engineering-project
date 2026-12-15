@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AppointmentScheduler.Api.Models;
 
+/// <summary>Credentials for signing in.</summary>
 public sealed class LoginRequest
 {
     [Required, MinLength(3), MaxLength(100)]
@@ -11,6 +12,7 @@ public sealed class LoginRequest
     public string Password { get; set; } = string.Empty;
 }
 
+/// <summary>Payload for registering a normal client account.</summary>
 public class RegisterUserRequest
 {
     [Required, MinLength(1), MaxLength(100)]
@@ -32,6 +34,7 @@ public class RegisterUserRequest
     public string Password { get; set; } = string.Empty;
 }
 
+/// <summary>Payload for registering a service provider (adds service types and credentials).</summary>
 public sealed class RegisterProviderRequest : RegisterUserRequest
 {
     public List<AppointmentCategory> ServiceTypes { get; set; } = [];
@@ -43,6 +46,7 @@ public sealed class RegisterProviderRequest : RegisterUserRequest
     public ServiceCredentialRequest? FitnessCredentials { get; set; }
 }
 
+/// <summary>Optional credential details for a service category.</summary>
 public sealed class ServiceCredentialRequest
 {
     [MaxLength(500)]
