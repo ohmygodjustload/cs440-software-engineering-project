@@ -95,6 +95,8 @@ export class AppointmentsAdminComponent implements OnInit {
       const selectedDate = this.searchForm.controls.startDate.value;
       const appointmentDate = appointment.startDateTime.slice(0, 10);
       const categoryMatch =
+        // `&&` binds tighter than `||`, so this reads as:
+        // (category === 'all') OR (exact status match for each of Booked/Available/Canceled) OR (category field match)
         category === 'all' ||
         category === 'Booked' && appointment.status === 'Booked' ||
         category === 'Available' && appointment.status === 'Available' ||

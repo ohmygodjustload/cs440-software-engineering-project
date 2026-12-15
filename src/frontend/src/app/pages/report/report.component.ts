@@ -345,6 +345,8 @@ export interface ReportSummaryItem {
             providerId: appt.providerId,
             providerName:
                 appt.providerName?.trim() ||
+                // Fall back to the resolved provider user's name, then to 'Unassigned'
+                // when neither the snapshot nor the user record has a name.
                 (provider ? `${provider.firstName} ${provider.lastName}`.trim() : 'Unassigned'),
             clientId: appt.userId ?? '',
             clientName: client

@@ -24,6 +24,12 @@ public sealed class ProviderDashboardController(
     IUserStore users, IAppointmentStore appointments, IServiceProvider services,
     IOptions<MongoDbSettings> options, ILogger<ProviderDashboardController> logger) : ControllerBase
 {
+    /// <summary>
+    /// Returns the signed-in provider's booked appointments, with client names resolved.
+    /// Ownership matches both legacy slots keyed by user id and Mongo slots keyed by
+    /// <c>Provider._id</c> (or the deterministic hash used when Mongo is not configured).
+    /// </summary>
+    /// <returns>200 OK with the provider's booked appointments.</returns>
     [HttpGet("appointments")]
     public IActionResult GetAppointments()
     {
