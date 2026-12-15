@@ -45,11 +45,14 @@
                 </p>
               </div>
               <div class="card-actions">
-                <button type="button" class="secondary"
-                  [attr.aria-expanded]="selectedId === role + ':' + appointment.id"
-                  (click)="toggleDetails(role + ':' + appointment.id)">
-                  {{ selectedId === role + ':' + appointment.id ? 'Hide details' : 'View details' }}
-                </button>
+                @if (editingNotesId !== appointment.id){
+                  <button type="button" class="secondary"
+                    [attr.aria-expanded]="selectedId === role + ':' + appointment.id"
+                    (click)="toggleDetails(role + ':' + appointment.id)">
+                    {{ selectedId === role + ':' + appointment.id ? 'Hide details' : 'View details' }}
+                  </button>
+                }
+
                 @if (role === 'provider' && canManageProviderAppointment(appointment) && providerEditingId !== appointment.id) {
                   <button type="button" class="secondary" [disabled]="saving"
                     (click)="startProviderEdit(appointment)">Edit</button>
@@ -58,10 +61,9 @@
                     {{ appointment.status === 'Available' ? 'Cancel slot' : 'Cancel booking' }}
                   </button>
                 }
-                @if (role === 'client' && canManageClientBooking(appointment)) {
-                  <button type="button" class="secondary" [disabled]="saving"
+                @if (role === 'client' && canManageClientBooking(appointment) && editingNotesId !== appointment.id) {                  <button type="button" class="secondary" [disabled]="saving"
                     (click)="startEditNotes(appointment, role + ':' + appointment.id)">
-                    {{ editingNotesId === appointment.id ? 'Continue editing' : 'Edit note' }}
+                    Edit note
                   </button>
 
                   @if (editingNotesId !== appointment.id) {
@@ -86,10 +88,19 @@
                     </select>
                   </label>
                   <div class="card-actions">
-                    <button type="button" class="primary" [disabled]="saving"
-                      (click)="saveProviderEdit(appointment)">Save</button>
-                    <button type="button" class="secondary" [disabled]="saving"
-                      (click)="providerEditingId = ''">Cancel edit</button>
+                    @if (editingNotesId !== appointment.id) {
+                      <button type="button" class="secondary"
+                        [attr.aria-expanded]="selectedId === appointment.id"
+                        (click)="toggleDetails(appointment.id)">
+                        {{ selectedId === appointment.id ? 'Hide details' : 'View details' }}
+                      </button>
+
+                      <button type="button" class="secondary" [disabled]="saving"
+                        (click)="startEditNotes(appointment)">Edit note</button>
+
+                      <button type="button" class="danger" [disabled]="saving"
+                        (click)="openCancelDialog(appointment)">Cancel appointment</button>
+                    }
                   </div>
                 </div>
               }
@@ -171,13 +182,16 @@
         </div>
 
         <div class="card-actions">
-          <button type="button" class="secondary"
-            [attr.aria-expanded]="selectedId === appointment.id" (click)="toggleDetails(appointment.id)">
-            {{ selectedId === appointment.id ? 'Hide details' : 'View details' }}
-          </button>
+          @if (editingNotesId !== appointment.id){
+            <button type="button" class="secondary"
+              [attr.aria-expanded]="selectedId === appointment.id" (click)="toggleDetails(appointment.id)">
+              {{ selectedId === appointment.id ? 'Hide details' : 'View details' }}
+            </button>
+          }
+
           <button type="button" class="secondary" [disabled]="saving"
           (click)="startEditNotes(appointment)">
-          {{ editingNotesId === appointment.id ? 'Continue editing' : 'Edit note' }}
+          {{ 'Edit note' }}
           </button>
 
           @if (editingNotesId !== appointment.id) {
