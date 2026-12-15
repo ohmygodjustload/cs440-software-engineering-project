@@ -45,14 +45,11 @@
                 </p>
               </div>
               <div class="card-actions">
-                @if (editingNotesId !== appointment.id){
-                  <button type="button" class="secondary"
-                    [attr.aria-expanded]="selectedId === role + ':' + appointment.id"
-                    (click)="toggleDetails(role + ':' + appointment.id)">
-                    {{ selectedId === role + ':' + appointment.id ? 'Hide details' : 'View details' }}
-                  </button>
-                }
-
+                <button type="button" class="secondary"
+                  [attr.aria-expanded]="selectedId === role + ':' + appointment.id"
+                  (click)="toggleDetails(role + ':' + appointment.id)">
+                  {{ selectedId === role + ':' + appointment.id ? 'Hide details' : 'View details' }}
+                </button>
                 @if (role === 'provider' && canManageProviderAppointment(appointment) && providerEditingId !== appointment.id) {
                   <button type="button" class="secondary" [disabled]="saving"
                     (click)="startProviderEdit(appointment)">Edit</button>
@@ -123,7 +120,7 @@
                       <textarea [(ngModel)]="notesDraft" rows="3" aria-label="Appointment notes"></textarea>
                       <div class="card-actions notes-actions">
                         <button type="button" class="primary" [disabled]="saving" (click)="saveNotes(appointment)">Save note</button>
-                        <button type="button" class="secondary" [disabled]="saving" (click)="cancelEditNotes()">Cancel</button>
+                        <button type="button" class="secondary" [disabled]="saving" (click)="cancelEditNotes()">Discard changes</button>
                       </div>
                     } @else {
                       {{ appointment.notes || 'No notes' }}
@@ -182,21 +179,13 @@
         </div>
 
         <div class="card-actions">
-          @if (editingNotesId !== appointment.id){
-            <button type="button" class="secondary"
-              [attr.aria-expanded]="selectedId === appointment.id" (click)="toggleDetails(appointment.id)">
-              {{ selectedId === appointment.id ? 'Hide details' : 'View details' }}
-            </button>
-          }
-
-          <button type="button" class="secondary" [disabled]="saving"
-          (click)="startEditNotes(appointment)">
-          {{ 'Edit note' }}
+          <button type="button" class="secondary"
+            [attr.aria-expanded]="selectedId === appointment.id" (click)="toggleDetails(appointment.id)">
+            {{ selectedId === appointment.id ? 'Hide details' : 'View details' }}
           </button>
-
           @if (editingNotesId !== appointment.id) {
-            <button type="button" class="danger"
-              (click)="openCancelDialog(appointment)">Cancel appointment</button>
+            <button type="button" class="secondary" (click)="startEditNotes(appointment)">Edit note</button>
+            <button type="button" class="danger" (click)="openCancelDialog(appointment)">Cancel appointment</button>
           }
         </div>
 
@@ -212,7 +201,7 @@
                 <textarea [(ngModel)]="notesDraft" rows="3" aria-label="Appointment notes"></textarea>
                 <div class="card-actions notes-actions">
                   <button type="button" class="primary" [disabled]="saving" (click)="saveNotes(appointment)">Save note</button>
-                  <button type="button" class="secondary" [disabled]="saving" (click)="cancelEditNotes()">Cancel</button>
+                  <button type="button" class="secondary" [disabled]="saving" (click)="cancelEditNotes()">Discard changes</button>
                 </div>
               } @else {
                 {{ appointment.notes || 'No notes' }}
@@ -242,7 +231,7 @@
                 <textarea [(ngModel)]="notesDraft" rows="3" aria-label="Appointment notes"></textarea>
                 <div class="card-actions notes-actions">
                   <button type="button" class="primary" [disabled]="saving" (click)="saveNotes(appointment)">Save note</button>
-                  <button type="button" class="secondary" [disabled]="saving" (click)="cancelEditNotes()">Cancel</button>
+                  <button type="button" class="secondary" [disabled]="saving" (click)="cancelEditNotes()">Discard changes</button>
                 </div>
               } @else if (appointment.notes) {
                 <p class="provider">{{ appointment.notes }}</p>
