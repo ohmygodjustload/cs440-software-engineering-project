@@ -34,7 +34,7 @@ The product provides a graphical user interface for managing appointments, remin
 
 - **Backend:** ASP.NET Core 10 (C#) Web API — `src/backend`
 - **Frontend:** Angular 19 (TypeScript) single-page app — `src/frontend`
-- **Database:** MongoDB (not wired up yet)
+- **Database:** MongoDB (wired up; used when `MongoDb:ConnectionString` is set, otherwise in-memory stores)
 - **Version control:** Git + GitHub
 - **Project management:** Jira (`BAAAM`)
 
@@ -63,6 +63,8 @@ The product provides a graphical user interface for managing appointments, remin
 ├── .gitignore                     # Ignored files (.NET, Node/Angular, OS, IDE)
 ├── .nvmrc                         # Node version for the frontend (22 LTS)
 ├── global.json                    # .NET SDK version
+├── AGENTS.md                      # Rules for AI agents and contributors
+├── docs/                          # Design docs, user manual, Jira export
 └── README.md                      # This file
 ```
 
@@ -71,13 +73,16 @@ The Angular application itself is organized like this:
 ```text
 src/frontend/src/app/
 ├── core/                          # Cross-cutting code shared by all pages
-│   ├── models/health-status.ts    # TypeScript mirror of a backend DTO
-│   └── services/health.service.ts # Talks to GET /api/health
+│   ├── models/health-status.ts    # TypeScript mirror of a backend DTO (plus user, appointment, slot, …)
+│   └── services/health.service.ts # Talks to GET /api/health (pattern for the other services)
 ├── pages/                         # Routable pages, one folder each
 │   ├── home/
 │   ├── calendar/
 │   ├── appointments/
-│   └── statistics/
+│   ├── statistics/
+│   ├── accounts/
+│   ├── activity/
+│   └── settings/                  # (plus appointments-admin, book-appointment, login, signup, …)
 ├── app.component.ts|html|css      # Shell: header, main navigation, router outlet
 ├── app.config.ts                  # App-wide providers (router, HttpClient)
 └── app.routes.ts                  # Routes for the pages above
@@ -97,7 +102,7 @@ You need one toolchain per half of the stack. Install everything below before ru
 | [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0)                     | 10.0.100+           | Builds and runs the API. The exact band is pinned in `global.json` — anything older refuses to build |
 | [Node.js 22 LTS](https://nodejs.org/)                                                | 22.x (see `.nvmrc`) | Runs the Angular dev server. Angular 19 does not support odd-numbered Node releases (23, …)          |
 | [Google Chrome](https://www.google.com/chrome/)                                      | any recent          | Only needed for `npm test` (Karma runs headless Chrome)                                              |
-| [MongoDB Community Server](https://www.mongodb.com/try/download/community) or Docker | —                   | **Not needed yet** — the database ticket hasn't landed                                               |
+| [MongoDB Community Server](https://www.mongodb.com/try/download/community) or Docker | —                   | Optional — in-memory stores by default; set `MongoDb:ConnectionString` to use MongoDB                                               |
 
 > **VS Code (recommended):** install the extensions in `.vscode/extensions.json` when
 > prompted (Angular Language Service, C# Dev Kit, EditorConfig). `.vscode/tasks.json`
@@ -319,9 +324,7 @@ npm install   # first time only
 npm start     # ng serve → http://localhost:4200
 ```
 
-Open <http://localhost:4200>. The UI is deliberately a bare skeleton for now: a top bar with one link
-per page, and each page rendering `<Page> Here!`. `ng serve` proxies `/api` to the backend through
-`src/frontend/proxy.conf.json`, ready for the first real screens. `npm run build` writes a static
+Open <http://localhost:4200>. The UI is a full set of pages backed by the API; each page calls the backend through its service in `src/app/core/services/`. `ng serve` proxies `/api` to the backend through `src/frontend/proxy.conf.json`. `npm run build` writes a static
 bundle to `src/frontend/dist/`.
 
 ### Tests
@@ -366,6 +369,5 @@ Common causes:
 
 ## Jira
 
-<!-- TODO: replace with the real Jira board URL -->
 
 Project board: https://baaa.atlassian.net/jira/software/projects/BAAAM/boards/3/backlog
