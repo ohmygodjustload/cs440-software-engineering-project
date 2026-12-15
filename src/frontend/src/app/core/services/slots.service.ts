@@ -120,6 +120,7 @@ export class SlotsService {
       location: draft.location,
       notes: draft.notes
     }).pipe(
+      // Publishing creates provider availability rather than a client booking.
       tap((slot) => this.toast.showAppointmentCreated(slot.title, slot.startDateTime))
     );
   }

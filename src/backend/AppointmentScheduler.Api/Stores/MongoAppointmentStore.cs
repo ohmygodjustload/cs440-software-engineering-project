@@ -180,7 +180,7 @@ public sealed class MongoAppointmentStore : IAppointmentStore
             .Set("StatusId", canceledId)
             .Set("CanceledAt", DateTime.UtcNow);
 
-        // cancel the booking and return the original document
+        // Retain the original booking as canceled history, including its client and notes.
         var canceledDoc = _raw.FindOneAndUpdate(BookedClientFilter(id, clientId), update);
 
         if (canceledDoc == null)
@@ -188,7 +188,7 @@ public sealed class MongoAppointmentStore : IAppointmentStore
             return false;
         }
 
-        // duplicate the slot fields into a fresh "Available" appointment slot
+        // Reopen the same time with a new slot ID, no client, and no private booking notes.
         var availableDoc = new BsonDocument {
             { "_id", ObjectId.GenerateNewId() },
             { "StartTime", canceledDoc["StartTime"] },

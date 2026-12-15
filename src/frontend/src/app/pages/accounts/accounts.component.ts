@@ -48,6 +48,7 @@ export class AccountsComponent implements OnInit {
     this.deactivating = true;
     this.deactivationError = '';
 
+    // The backend blocks access and processes future bookings while retaining account history.
     this.http.post<{ canceledCount: number }>(
       `/api/admin/accounts/${encodeURIComponent(account.id)}/deactivate`, {}
     ).subscribe({
@@ -97,6 +98,7 @@ export class AccountsComponent implements OnInit {
 
   getAccountType(account: User): string {
     if (account.isAdmin) return 'Admin';
+    // Check both roles before either individual role so enhanced accounts show both.
     if (account.isClient && account.isServiceProvider) return 'Client and Provider';
     if (account.isClient) return 'Client';
     if (account.isServiceProvider) return 'Service Provider';
@@ -106,6 +108,7 @@ export class AccountsComponent implements OnInit {
   loadAccounts(): void {
     this.loading = true;
     this.error = null;
+    // keep inactive accounts visible so admins can review retained account records
     this.http.get<User[]>('/api/admin/accounts?includeInactive=true').subscribe({      next: (accounts) => {
         this.accounts = accounts ?? [];
         this.filterAccounts();

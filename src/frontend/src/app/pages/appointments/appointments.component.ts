@@ -303,6 +303,7 @@ export class AppointmentsComponent implements OnInit {
     return appointment.status === 'Booked' && Date.parse(appointment.startDateTime) > Date.now();
   }
 
+// Open the note editor. Changes remain local until Save note succeeds.
   startEditNotes(appointment: Appointment, detailsId = appointment.id): void {
     this.editingNotesId = appointment.id;
     this.notesDraft = appointment.notes ?? '';
@@ -310,6 +311,7 @@ export class AppointmentsComponent implements OnInit {
     this.selectedId = detailsId;
   }
 
+  // discard the unsaved note draft without canceling the appointment
   cancelEditNotes(): void {
     this.editingNotesId = '';
     this.notesDraft = '';

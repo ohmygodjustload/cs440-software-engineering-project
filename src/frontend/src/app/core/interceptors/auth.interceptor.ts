@@ -19,6 +19,8 @@ const request = token && !req.headers.has('Authorization')
 
 return next(request).pipe(
   catchError(error => {
+    // Sign out only when the rejected request used the current session token.
+    // A delayed failure from an older login must not clear a newer session.
     if (
       error instanceof HttpErrorResponse &&
       error.status === 401 &&
